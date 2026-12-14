@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import ScrollReveal from "../common/ScrollReveal";
+import { CassetteReelWindow, CassetteShell } from "./CassetteCover";
 import MemoryMapSection from "./MemoryMapSection";
+import TapeCounter, { type TapeCounterValue } from "./TapeCounter";
 import { useLanguage } from "../../contexts/LocaleContext";
 import { fetchPublicAnniversary } from "../../services/publicService";
 import type { PublicMemoryCard, PublicPayload } from "../../types/anniversary";
 import { canUseJourneyAudio, getOrCreateJourneyAudio, pauseJourneyMusic, playJourneyMusic, subscribeJourneyAudioState } from "../../utils/publicJourneyAudio";
 
-type CountdownState = { days: number; hours: number; minutes: number; seconds: number };
 type MusicSource =
   | { kind: "none" }
   | { kind: "audio"; url: string }
@@ -18,24 +19,22 @@ function parseDate(value: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-function toCountdown(target: Date): CountdownState {
-  const diff = Math.max(0, target.getTime() - Date.now());
-  const totalSeconds = Math.floor(diff / 1000);
+function toCountdown(target: Date): TapeCounterValue {
+  const totalSeconds = Math.floor(Math.max(0, target.getTime() - Date.now()) / 1000);
   return {
-    days: Math.floor(totalSeconds / (60 * 60 * 24)),
-    hours: Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60)),
-    minutes: Math.floor((totalSeconds % (60 * 60)) / 60),
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
     seconds: totalSeconds % 60,
   };
 }
 
-function toElapsed(start: Date): CountdownState {
-  const diff = Math.max(0, Date.now() - start.getTime());
-  const totalSeconds = Math.floor(diff / 1000);
+function toElapsed(start: Date): TapeCounterValue {
+  const totalSeconds = Math.floor(Math.max(0, Date.now() - start.getTime()) / 1000);
   return {
-    days: Math.floor(totalSeconds / (60 * 60 * 24)),
-    hours: Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60)),
-    minutes: Math.floor((totalSeconds % (60 * 60)) / 60),
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
     seconds: totalSeconds % 60,
   };
 }
@@ -62,7 +61,6 @@ function extractYoutubeVideoId(value: string): string | null {
     const match = raw.match(pattern);
     if (match?.[1]) return match[1];
   }
-
   return null;
 }
 
@@ -79,10 +77,7 @@ function resolveMusicSource(value?: string): MusicSource {
     };
   }
 
-  if (canUseJourneyAudio(url)) {
-    return { kind: "audio", url };
-  }
-
+  if (canUseJourneyAudio(url)) return { kind: "audio", url };
   return { kind: "external", url };
 }
 
@@ -90,16 +85,17 @@ type AnniversaryShowcaseProps = {
   tenantSlug?: string;
   previewPayload?: PublicPayload;
   isSetupPreview?: boolean;
+  isPublicExperience?: boolean;
 };
 
-export default function AnniversaryShowcase({ tenantSlug, previewPayload, isSetupPreview = false }: AnniversaryShowcaseProps) {
+export default function AnniversaryShowcase({ tenantSlug, previewPayload, isSetupPreview = false, isPublicExperience = false }: AnniversaryShowcaseProps) {
   const { language, t } = useLanguage();
   const [payload, setPayload] = useState<PublicPayload | null>(previewPayload || null);
   const [loading, setLoading] = useState(previewPayload ? false : true);
   const [error, setError] = useState("");
-  const [selectedNote, setSelectedNote] = useState("");
-  const [countdown, setCountdown] = useState<CountdownState>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [elapsed, setElapsed] = useState<CountdownState>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [selectedMemoryIndex, setSelectedMemoryIndex] = useState<number | null>(null);
+  const [countdown, setCountdown] = useState<TapeCounterValue>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [elapsed, setElapsed] = useState<TapeCounterValue>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [isPlaying, setIsPlaying] = useState(false);
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(language === "id" ? "id-ID" : "en-US", { day: "numeric", month: "long", year: "numeric" }),
@@ -146,26 +142,22 @@ export default function AnniversaryShowcase({ tenantSlug, previewPayload, isSetu
 
     const target = parseDate(payload.next_anniversary.date);
     const weddingDate = parseDate(payload.config.wedding_date);
-
     const update = () => {
-      if (weddingDate) {
-        setElapsed(toElapsed(weddingDate));
-      }
+      setElapsed(weddingDate ? toElapsed(weddingDate) : { days: 0, hours: 0, minutes: 0, seconds: 0 });
       if (payload.next_anniversary.is_today || !target) {
         setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
         return;
       }
       setCountdown(toCountdown(target));
     };
-    update();
 
+    update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, [payload]);
 
   const tagText = useMemo(() => {
     if (!payload) return t("showcase.loading");
-
     return t("showcase.weddingTag", {
       weddingDate: formatDate(payload.config.wedding_date),
       nextLabel: payload.next_anniversary.label,
@@ -176,15 +168,12 @@ export default function AnniversaryShowcase({ tenantSlug, previewPayload, isSetu
   const musicDisabled = musicSource.kind === "none";
 
   async function toggleMusic() {
-    if (isSetupPreview) return;
-    if (musicSource.kind !== "audio" || musicDisabled) return;
-
+    if (isSetupPreview || musicSource.kind !== "audio" || musicDisabled) return;
     try {
       if (isPlaying) {
         pauseJourneyMusic();
         return;
       }
-
       await playJourneyMusic(musicSource.url);
     } catch {
       setIsPlaying(false);
@@ -209,259 +198,183 @@ export default function AnniversaryShowcase({ tenantSlug, previewPayload, isSetu
       return;
     }
 
-    const unsubscribe = subscribeJourneyAudioState((playing) => setIsPlaying(playing));
+    const unsubscribe = subscribeJourneyAudioState(setIsPlaying);
     if (sessionStorage.getItem("anniversaryJourneyStarted") === "1") {
       void playJourneyMusic(musicSource.url);
     }
-
-    return () => {
-      unsubscribe();
-    };
+    return unsubscribe;
   }, [isSetupPreview, musicSource.kind, musicSource.kind === "audio" ? musicSource.url : ""]);
 
-  if (loading) {
-    return <p className="rounded-2xl border border-[#9c4f46]/20 bg-white/60 p-4 text-sm">{t("showcase.loading")}</p>;
-  }
-
-  if (error || !payload) {
-    return <p className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">{error || t("showcase.payloadUnavailable")}</p>;
-  }
+  if (loading) return <p className="world-state">{t("showcase.loading")}</p>;
+  if (error || !payload) return <p className="world-state world-state-error">{error || t("showcase.payloadUnavailable")}</p>;
 
   const { config, moments, next_anniversary: next } = payload;
-  const coupleNames = config.couple_names
-    .split("&")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const coupleNames = config.couple_names.split("&").map((item) => item.trim()).filter(Boolean);
+  const selectedMemoryNote = selectedMemoryIndex === null ? "" : config.memory_cards[selectedMemoryIndex]?.note || "";
+  const TimelineList = isPublicExperience ? "ul" : "ol";
+  const HeroHeading = isPublicExperience ? "h1" : "h2";
+  const SectionHeading = isPublicExperience ? "h2" : "h3";
+  const EntryHeading = isPublicExperience ? "h3" : "h4";
 
   return (
-    <div className="relative overflow-hidden rounded-[30px] border border-[#9c4f46]/20 bg-gradient-to-br from-[#fff8f1] via-[#ffe8d9] to-[#f4d0c4] p-5 sm:p-8">
-      <div className="pointer-events-none absolute -right-14 top-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.85),rgba(156,79,70,0.2))] blur-sm" />
-
-      <header>
-        <ScrollReveal y={18}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#2b2220]/70">{config.brand}</p>
-            {musicSource.kind === "youtube" ? (
-              <a
-                href={musicSource.url}
-                target="_blank"
-                rel="noreferrer"
-                className="w-fit rounded-full border border-black/15 bg-white/70 px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
-              >
-                {t("showcase.openYoutube")}
-              </a>
-            ) : musicSource.kind === "external" ? (
-              <a
-                href={musicSource.url}
-                target="_blank"
-                rel="noreferrer"
-                className="w-fit rounded-full border border-black/15 bg-white/70 px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5"
-              >
-                {t("showcase.openMusicLink")}
-              </a>
-            ) : musicSource.kind === "none" ? (
-              <button
-                type="button"
-                disabled
-                className="w-fit rounded-full border border-black/15 bg-white/70 px-4 py-2 text-sm font-semibold opacity-60"
-              >
-                {t("showcase.musicNotSet")}
-              </button>
-            ) : null}
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal delayMs={70}>
-          <p className="mt-4 mx-auto w-fit rounded-full border border-[#9c4f46]/30 bg-white/60 px-3 py-1 text-xs text-[#6f332f]">{tagText}</p>
-        </ScrollReveal>
-        <ScrollReveal delayMs={140}>
-          <h2 className="mt-3 text-center font-display text-4xl leading-[0.95] sm:text-6xl">{config.hero_title}</h2>
-        </ScrollReveal>
-        <ScrollReveal delayMs={200}>
-          <div className="mt-6 flex flex-col items-center text-center sm:mt-7">
-            <div className="mb-2 flex items-center gap-3 text-[#9c4f46]/55">
-              <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#9c4f46]/60 sm:w-14" />
-              <span className="h-2 w-2 rounded-full bg-[#9c4f46]/50" />
-              <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#9c4f46]/60 sm:w-14" />
-            </div>
-            {coupleNames.length > 1 ? (
-              <>
-                <p className="font-display text-3xl leading-tight sm:text-4xl">
-                  <span className="bg-gradient-to-r from-[#8f3c36] via-[#b75c52] to-[#7a2d28] bg-clip-text text-transparent drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]">
-                    {coupleNames[0]}
-                  </span>
-                </p>
-                <span className="my-0.5 text-sm font-semibold text-[#8f3c36]/80">&</span>
-                <p className="font-display text-3xl leading-tight sm:text-4xl">
-                  <span className="bg-gradient-to-r from-[#7a2d28] via-[#b75c52] to-[#8f3c36] bg-clip-text text-transparent drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]">
-                    {coupleNames.slice(1).join(" & ")}
-                  </span>
-                </p>
-              </>
+    <article className={`jcard-panel${isPublicExperience ? " public-showcase" : ""}`}>
+      <header className="jcard-header">
+        <div className="jcard-brand-row">
+          <p className="tape-label jcard-brand">{config.brand}</p>
+        {musicSource.kind === "audio" && !musicDisabled && !isSetupPreview ? (
+          <button
+            type="button"
+            aria-label={isPlaying ? t("showcase.pauseSong") : t("showcase.playSong")}
+            aria-pressed={isPlaying}
+            title={isPlaying ? t("showcase.pauseSong") : t("showcase.playSong")}
+            onClick={toggleMusic}
+            className="audio-toggle showcase-audio-toggle"
+          >
+            {isPlaying ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 fill-current"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
             ) : (
-              <p className="font-display text-3xl leading-tight text-[#6f332f] sm:text-4xl">{config.couple_names}</p>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 fill-current"><path d="M8 5v14l11-7z" /></svg>
             )}
-          </div>
-        </ScrollReveal>
-        <ScrollReveal delayMs={250}>
-          <p className="mx-auto mt-3 max-w-3xl text-center text-sm text-[#2b2220]/75">{config.hero_subtext}</p>
-        </ScrollReveal>
+            <span>{isPlaying ? t("showcase.pauseSong") : t("showcase.playSong")}</span>
+          </button>
+        ) : null}
+        {musicSource.kind === "youtube" ? (
+          <a href={musicSource.url} target="_blank" rel="noreferrer" className="tape-button">{t("showcase.openYoutube")}</a>
+        ) : musicSource.kind === "external" ? (
+          <a href={musicSource.url} target="_blank" rel="noreferrer" className="tape-button">{t("showcase.openMusicLink")}</a>
+        ) : musicSource.kind === "none" ? (
+          <button type="button" disabled className="tape-button">{t("showcase.musicNotSet")}</button>
+        ) : null}
+        </div>
+
+        {isPublicExperience ? (
+          <CassetteShell className="showcase-cassette">
+            <div className="cassette-sticker showcase-cassette-label">
+              <HeroHeading className="font-hand cassette-title">{config.hero_title}</HeroHeading>
+            </div>
+            <CassetteReelWindow />
+          </CassetteShell>
+        ) : <HeroHeading className="jcard-heading font-hand">{config.hero_title}</HeroHeading>}
+        <div className="jcard-names">
+          {coupleNames.length > 1 ? coupleNames.map((name, index) => (
+            <span key={`${name}-${index}`}>{index > 0 ? `& ${name}` : name}</span>
+          )) : <span>{config.couple_names}</span>}
+        </div>
+        <p className="jcard-copy">{config.hero_subtext}</p>
+        <p className="jcard-date">{tagText}</p>
 
         {musicSource.kind === "youtube" ? (
-          <ScrollReveal delayMs={280}>
-            <div className="mx-auto mt-5 max-w-2xl overflow-hidden rounded-2xl border border-[#9c4f46]/20 bg-black/5 p-2">
-              <div className="aspect-video w-full overflow-hidden rounded-xl">
-                <iframe
-                  src={musicSource.embedUrl}
-                  title="YouTube Music"
-                  className="h-full w-full"
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-              </div>
+          <div className="music-embed">
+            <div className="aspect-video w-full overflow-hidden rounded-sm">
+              <iframe
+                src={musicSource.embedUrl}
+                title={t("showcase.musicEmbedTitle")}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
             </div>
-          </ScrollReveal>
+          </div>
         ) : null}
 
-        <ScrollReveal delayMs={320}>
-          <div className="mt-6 flex justify-center">
-            <div className="grid w-full max-w-xl grid-cols-4 gap-2">
-              {[
-                [t("showcase.countdown.days"), countdown.days],
-                [t("showcase.countdown.hours"), countdown.hours],
-                [t("showcase.countdown.minutes"), countdown.minutes],
-                [t("showcase.countdown.seconds"), countdown.seconds],
-              ].map(([label, value]) => (
-                <div key={String(label)} className="min-w-0 rounded-2xl border border-[#9c4f46]/20 bg-white/60 p-2 text-center sm:p-3">
-                  <p className="font-display text-xl text-[#6f332f] sm:text-3xl">{String(value).padStart(2, "0")}</p>
-                  <p className="text-[9px] uppercase tracking-[0.08em] leading-tight text-[#2b2220]/65 sm:text-[10px]">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
-        <ScrollReveal delayMs={360}>
-          <p className="mt-3 text-center text-sm text-[#2b2220]/70">
-            {next.is_today ? t("showcase.todayMessage", { label: next.label }) : t("showcase.countdownMessage", { label: next.label })}
-          </p>
-        </ScrollReveal>
-
-        <ScrollReveal delayMs={400}>
-          <p className="mt-5 text-center text-sm text-[#2b2220]/75">{t("showcase.togetherSince", { date: formatDate(config.wedding_date) })}</p>
-        </ScrollReveal>
-        <ScrollReveal delayMs={450}>
-          <div className="mt-3 flex justify-center">
-            <div className="grid w-full max-w-xl grid-cols-4 gap-2">
-              {[
-                [t("showcase.countdown.days"), elapsed.days],
-                [t("showcase.countdown.hours"), elapsed.hours],
-                [t("showcase.countdown.minutes"), elapsed.minutes],
-                [t("showcase.countdown.seconds"), elapsed.seconds],
-              ].map(([label, value]) => (
-                <div key={`elapsed-${String(label)}`} className="min-w-0 rounded-2xl border border-[#9c4f46]/20 bg-white/60 p-2 text-center sm:p-3">
-                  <p className="font-display text-xl text-[#6f332f] sm:text-3xl">{String(value).padStart(2, "0")}</p>
-                  <p className="text-[9px] uppercase tracking-[0.08em] leading-tight text-[#2b2220]/65 sm:text-[10px]">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
+        <div className="jcard-counters">
+          <TapeCounter t={t} title={t("showcase.nextAnniversary")} value={countdown} />
+          <TapeCounter t={t} title={t("showcase.elapsedCounter")} value={elapsed} />
+        </div>
+        <p className="jcard-countdown-copy">
+          {next.is_today ? t("showcase.todayMessage", { label: next.label }) : t("showcase.countdownMessage", { label: next.label })}
+        </p>
       </header>
 
-      <ScrollReveal className="mt-7">
-        <section>
-          <h3 className="font-display text-3xl sm:text-4xl">{t("showcase.journey")}</h3>
-          <div className="mt-3 grid gap-3 border-l-2 border-dashed border-[#9c4f46]/30 pl-4 sm:pl-6">
-            {config.timeline.map((item, index) => (
-              <ScrollReveal key={`${item.title}-${index}`} delayMs={index * 70} y={16}>
-                <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/55 p-4">
-                  <p className="font-display text-3xl">{item.title}</p>
-                  <p className="mt-1 text-sm text-[#2b2220]/75">{item.description}</p>
-                </article>
-              </ScrollReveal>
-            ))}
+      <div className="jcard-side-group">
+        {isPublicExperience ? (
+          <div className="jcard-side-divider">
+            <h2 className="tape-label">{t("public.sideA")}</h2>
+            <span className="tape-ribbon" aria-hidden="true" />
           </div>
+        ) : null}
+        <section className="jcard-section" aria-labelledby="journey-title">
+          <SectionHeading id="journey-title" className="jcard-section-title">{t("showcase.journey")}</SectionHeading>
+          {config.timeline.length > 0 ? (
+            <TimelineList className="timeline-list">
+              {config.timeline.map((item, index) => (
+                <li className="timeline-entry" key={`${item.title}-${index}`}>
+                  {!isPublicExperience ? <span className="timeline-number">{String(index + 1).padStart(2, "0")}</span> : null}
+                  <div><EntryHeading>{item.title}</EntryHeading><p>{item.description}</p></div>
+                </li>
+              ))}
+            </TimelineList>
+          ) : <p className="jcard-section-copy">{t("showcase.timelineEmpty")}</p>}
         </section>
-      </ScrollReveal>
 
-      <ScrollReveal className="mt-7">
-        <MemoryMapSection t={t} points={config.map_points || []} />
-      </ScrollReveal>
+        {isPublicExperience ? <span className="tape-ribbon jcard-section-ribbon" aria-hidden="true" /> : null}
+        <MemoryMapSection t={t} points={config.map_points || []} isPublicExperience={isPublicExperience} />
 
-      <ScrollReveal className="mt-7">
-        <section>
-          <h3 className="font-display text-3xl sm:text-4xl">{t("showcase.moments")}</h3>
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {moments.map((moment, index) => (
-              <ScrollReveal key={`${moment.year}-${moment.date}`} delayMs={index * 80} y={16}>
-                <article className="rounded-2xl border border-[#9c4f46]/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.72),rgba(244,208,196,0.45))] p-4">
-                  <p className="inline-flex rounded-full border border-[#9c4f46]/25 bg-white/65 px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-[#6f332f]">
-                    {t("showcase.badge", { year: moment.year, status: statusLabel(moment.status, t) })}
+        {isPublicExperience ? <span className="tape-ribbon jcard-section-ribbon" aria-hidden="true" /> : null}
+        <section className="jcard-section" aria-labelledby="moments-title">
+          <SectionHeading id="moments-title" className="jcard-section-title">{t("showcase.moments")}</SectionHeading>
+          {moments.length > 0 ? (
+            <div className="moment-list">
+              {moments.map((moment, index) => (
+                <article className="moment-entry" key={`${moment.year}-${moment.date}-${index}`}>
+                  {!isPublicExperience ? <span className="tape-label">{t("showcase.badge", { year: moment.year, status: statusLabel(moment.status, t) })}</span> : null}
+                  <EntryHeading>{moment.title}</EntryHeading>
+                  <p className={`moment-date${isPublicExperience ? " moment-rule" : ""}`}>
+                    {formatDate(moment.date)}
+                    {isPublicExperience ? <span>{t("showcase.badge", { year: moment.year, status: statusLabel(moment.status, t) })}</span> : null}
                   </p>
-                  <p className="mt-2 font-display text-3xl">{moment.title}</p>
-                  <p className="text-sm font-semibold">{formatDate(moment.date)}</p>
-                  <p className="mt-2 text-sm text-[#2b2220]/75">{moment.note}</p>
+                  <p>{moment.note}</p>
                 </article>
-              </ScrollReveal>
-            ))}
+              ))}
+            </div>
+          ) : <p className="jcard-section-copy">{t("showcase.momentsEmpty")}</p>}
+        </section>
+      </div>
+
+      <div className="jcard-side-group">
+        {isPublicExperience ? (
+          <div className="jcard-side-divider">
+            <h2 className="tape-label">{t("public.sideB")}</h2>
+            <span className="tape-ribbon" aria-hidden="true" />
           </div>
+        ) : null}
+        <section className="jcard-section" aria-labelledby="memories-title">
+          <SectionHeading id="memories-title" className="jcard-section-title">{t("showcase.memories")}</SectionHeading>
+          {config.memory_cards.length > 0 ? (
+            <>
+              <ul className="memory-list">
+                {config.memory_cards.map((card: PublicMemoryCard, index: number) => (
+                  <li key={`${card.title}-${index}`}>
+                    <button type="button" aria-pressed={selectedMemoryIndex === index} onClick={() => setSelectedMemoryIndex(index)}>
+                      <span className="memory-copy">
+                        <span className="memory-title">{card.title}</span>
+                        <span className="memory-summary">{card.summary}</span>
+                      </span>
+                      <span className="memory-cue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {selectedMemoryNote.trim() || !isPublicExperience ? (
+                <p className="memory-note">{selectedMemoryNote || t("showcase.defaultNote")}</p>
+              ) : null}
+            </>
+          ) : <p className="jcard-section-copy">{t("showcase.memoriesEmpty")}</p>}
         </section>
-      </ScrollReveal>
 
-      <ScrollReveal className="mt-7">
-        <section>
-          <h3 className="font-display text-3xl sm:text-4xl">{t("showcase.memories")}</h3>
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {config.memory_cards.map((card: PublicMemoryCard, index: number) => (
-              <ScrollReveal key={`${card.title}-${index}`} delayMs={index * 80} y={16}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNote(card.note)}
-                  className="w-full rounded-2xl border border-[#9c4f46]/20 bg-[linear-gradient(160deg,rgba(255,255,255,0.72),rgba(244,208,196,0.45))] p-4 text-left transition hover:-translate-y-0.5 hover:shadow-lg"
-                >
-                  <p className="font-display text-3xl">{card.title}</p>
-                  <p className="text-sm text-[#2b2220]/75">{card.summary}</p>
-                </button>
-              </ScrollReveal>
-            ))}
-          </div>
-          <ScrollReveal delayMs={120} y={14}>
-            <p className="mt-3 rounded-2xl border border-[#9c4f46]/20 bg-white/60 p-4 text-sm text-[#6f332f]">{selectedNote || t("showcase.defaultNote")}</p>
-          </ScrollReveal>
-        </section>
-      </ScrollReveal>
+        {isPublicExperience ? <span className="tape-ribbon jcard-section-ribbon" aria-hidden="true" /> : null}
+        <ScrollReveal className="scroll-reveal-letter">
+          <section className="jcard-section" aria-labelledby="letter-title">
+            <SectionHeading id="letter-title" className="jcard-section-title">{t("showcase.letter")}</SectionHeading>
+            <div className="letter-sheet">{config.letter}</div>
+          </section>
+        </ScrollReveal>
 
-      <ScrollReveal className="mt-7">
-        <section>
-          <h3 className="font-display text-3xl sm:text-4xl">{t("showcase.letter")}</h3>
-          <p className="mt-3 rounded-2xl border border-[#9c4f46]/20 bg-white/60 p-4 text-sm leading-relaxed text-[#2b2220]/75">{config.letter}</p>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal delayMs={100}>
-        <p className="mt-6 border-t border-black/10 pt-4 text-sm text-[#2b2220]/70">{config.footer_text}</p>
-      </ScrollReveal>
-
-      {musicSource.kind === "audio" && !musicDisabled && !isSetupPreview ? (
-        <button
-          type="button"
-          aria-label={isPlaying ? t("showcase.pauseSong") : t("showcase.playSong")}
-          onClick={toggleMusic}
-          className="fixed bottom-5 right-5 z-[70] inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#9c4f46]/25 bg-[#9c4f46] text-white shadow-[0_14px_28px_rgba(111,51,47,0.38)] transition hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
-        >
-          {isPlaying ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 fill-current sm:h-7 sm:w-7">
-              <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 fill-current sm:h-7 sm:w-7">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-      ) : null}
-    </div>
+        <p className="jcard-footer-note">{config.footer_text}</p>
+      </div>
+    </article>
   );
 }

@@ -4,17 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#2b2220",
-        clay: "#9c4f46",
-        rosewood: "#6f332f",
-        parchment: "#fff7ef",
+        ultramarine: "#2036c8",
+        "ultramarine-deep": "#172baf",
+        coral: "#f14f40",
+        tape: "#17191f",
+        oxide: "#8b4b35",
+        label: "#f3f7fc",
+        smoke: "#333b4a",
+        success: "#176b45",
+        warning: "#8a4b08",
+        error: "#b42318",
       },
       fontFamily: {
-        display: ["'Cormorant Garamond'", "serif"],
-        sans: ["'Manrope'", "sans-serif"],
-      },
-      boxShadow: {
-        glow: "0 14px 40px rgba(114, 51, 44, 0.22)",
+        display: ["'Bebas Neue'", "sans-serif"],
+        hand: ["'Caveat'", "cursive"],
+        label: ["'Roboto Condensed'", "'Arial Narrow'", "sans-serif"],
+        sans: ["'Source Sans 3'", "sans-serif"],
       },
       keyframes: {
         drift: {

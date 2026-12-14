@@ -11,9 +11,9 @@ type SetupStorySectionProps = {
 
 export default function SetupStorySection({ t, form, editLanguage, onLocalizedFieldChange }: SetupStorySectionProps) {
   return (
-    <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4 space-y-3">
-      <p className="text-sm font-semibold">{t("setup.sectionStory")}</p>
-      <p className="text-xs text-[#2b2220]/70">{t("setup.sectionStoryHint")}</p>
+    <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-4 space-y-3">
+      <h2 className="text-lg font-semibold">{t("setup.sectionStory")}</h2>
+      <p className="text-xs text-tape/70">{t("setup.sectionStoryHint")}</p>
 
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block">
@@ -27,7 +27,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
             onChange={(event) => onLocalizedFieldChange("cover_badge", event.target.value)}
             maxLength={setupFieldLimits.coverBadge}
             placeholder={t("setup.placeholder.coverBadge")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -43,7 +43,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
             onChange={(event) => onLocalizedFieldChange("cover_cta", event.target.value)}
             maxLength={setupFieldLimits.coverCTA}
             placeholder={t("setup.placeholder.coverCta")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -59,7 +59,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
             onChange={(event) => onLocalizedFieldChange("cover_title", event.target.value)}
             maxLength={setupFieldLimits.coverTitle}
             placeholder={t("setup.placeholder.coverTitle")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -75,7 +75,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
             onChange={(event) => onLocalizedFieldChange("hero_title", event.target.value)}
             maxLength={setupFieldLimits.heroTitle}
             placeholder={t("setup.placeholder.heroTitle")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -90,7 +90,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
             onChange={(event) => onLocalizedFieldChange("footer_text", event.target.value)}
             maxLength={setupFieldLimits.footerText}
             placeholder={t("setup.placeholder.footerText")}
-            className="min-h-[88px] w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="min-h-[88px] w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -106,7 +106,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
           onChange={(event) => onLocalizedFieldChange("cover_subtext", event.target.value)}
           maxLength={setupFieldLimits.coverSubtext}
           placeholder={t("setup.placeholder.coverSubtext")}
-          className="min-h-[88px] w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+          className="min-h-[88px] w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
           required
         />
       </label>
@@ -121,7 +121,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
           onChange={(event) => onLocalizedFieldChange("hero_subtext", event.target.value)}
           maxLength={setupFieldLimits.heroSubtext}
           placeholder={t("setup.placeholder.heroSubtext")}
-          className="min-h-[88px] w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+          className="min-h-[88px] w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
           required
         />
       </label>
@@ -136,7 +136,7 @@ export default function SetupStorySection({ t, form, editLanguage, onLocalizedFi
           onChange={(event) => onLocalizedFieldChange("letter", event.target.value)}
           maxLength={setupFieldLimits.letter}
           placeholder={t("setup.placeholder.letter")}
-          className="min-h-[120px] w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+          className="min-h-[120px] w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
           required
         />
       </label>

@@ -82,52 +82,51 @@ export default function RoleListPage() {
 
   return (
     <section className="space-y-4">
-      <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
+      <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("roles.tag")}</p>
             <h1 className="mt-1 font-display text-4xl leading-none">{t("roles.title")}</h1>
-            <p className="mt-2 text-sm text-[#2b2220]/70">{t("roles.subtitle")}</p>
+            <p className="mt-2 text-sm text-tape/70">{t("roles.subtitle")}</p>
           </div>
           {canCreateRole ? (
-            <Link to="/app/roles/new" className="rounded-xl bg-[#9c4f46] px-4 py-2 text-sm font-semibold text-white">
+            <Link to="/app/roles/new" className="rounded-xl bg-coral px-4 py-2 text-sm font-semibold text-white">
               {t("roles.add")}
             </Link>
           ) : (
-            <span className="rounded-xl border border-[#9c4f46]/20 bg-white px-4 py-2 text-sm text-[#2b2220]/60">
+            <span className="rounded-xl border border-ultramarine/20 bg-white px-4 py-2 text-sm text-tape/60">
               {t("roles.noCreatePermission")}
             </span>
           )}
         </div>
       </article>
 
-      <form onSubmit={onSearch} className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4">
+      <form onSubmit={onSearch} className="rounded-2xl border border-ultramarine/20 bg-white/65 p-4">
         <div className="grid gap-3 md:grid-cols-[1fr_auto]">
           <input
             type="text"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             placeholder={t("roles.searchPlaceholder")}
           />
-          <button type="submit" className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white">
+          <button type="submit" className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white">
             {t("roles.search")}
           </button>
         </div>
       </form>
 
-      {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
-      <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4">
+      <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-4">
         {loading ? (
-          <p className="text-sm text-[#2b2220]/70">{t("roles.loading")}</p>
+          <p className="text-sm text-tape/70">{t("roles.loading")}</p>
         ) : roles.length === 0 ? (
-          <p className="text-sm text-[#2b2220]/70">{t("roles.empty")}</p>
+          <p className="text-sm text-tape/70">{t("roles.empty")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#9c4f46]/15 text-[#6f332f]">
+                <tr className="border-b border-ultramarine/15 text-ultramarine-deep">
                   <th className="px-2 py-2 font-semibold">{t("roles.name")}</th>
                   <th className="px-2 py-2 font-semibold">{t("roles.displayName")}</th>
                   <th className="px-2 py-2 font-semibold">{t("roles.description")}</th>
@@ -137,7 +136,7 @@ export default function RoleListPage() {
               </thead>
               <tbody>
                 {roles.map((role) => (
-                  <tr key={role.id} className="border-b border-[#9c4f46]/10">
+                  <tr key={role.id} className="border-b border-ultramarine/10">
                     <td className="px-2 py-2">{role.name}</td>
                     <td className="px-2 py-2">{role.display_name}</td>
                     <td className="px-2 py-2">{role.description || "-"}</td>
@@ -151,11 +150,11 @@ export default function RoleListPage() {
                     <td className="px-2 py-2">
                       <div className="flex items-center gap-2">
                         {canUpdateRole ? (
-                          <Link to={`/app/roles/${role.id}/edit`} className="rounded-lg border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-xs font-semibold">
+                          <Link to={`/app/roles/${role.id}/edit`} className="rounded-lg border border-ultramarine/30 bg-white px-3 py-1.5 text-xs font-semibold">
                             {t("roles.edit")}
                           </Link>
                         ) : (
-                          <span className="text-xs text-[#2b2220]/50">{t("roles.noUpdatePermission")}</span>
+                          <span className="text-xs text-tape/50">{t("roles.noUpdatePermission")}</span>
                         )}
                         {canDeleteRole && !role.is_system ? (
                           <button
@@ -176,13 +175,13 @@ export default function RoleListPage() {
         )}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#2b2220]/70">{t("roles.totalPage", { total: totalData, page, totalPages })}</p>
+          <p className="text-xs text-tape/70">{t("roles.totalPage", { total: totalData, page, totalPages })}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={!canPrev}
               onClick={() => setPage((prev) => prev - 1)}
-              className="rounded-lg border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+              className="rounded-lg border border-ultramarine/30 bg-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               {t("roles.previous")}
             </button>
@@ -190,7 +189,7 @@ export default function RoleListPage() {
               type="button"
               disabled={!canNext}
               onClick={() => setPage((prev) => prev + 1)}
-              className="rounded-lg border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+              className="rounded-lg border border-ultramarine/30 bg-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               {t("roles.next")}
             </button>

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import CassetteCover from "../../components/anniversary/CassetteCover";
+import JourneyTracklist from "../../components/anniversary/JourneyTracklist";
 import LanguageSwitcher from "../../components/common/LanguageSwitcher";
-import ScrollReveal from "../../components/common/ScrollReveal";
 import SiteFooter from "../../components/common/SiteFooter";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LocaleContext";
@@ -10,6 +11,26 @@ import type { PublicSiteConfig } from "../../types/anniversary";
 import { buildPublicTenantPath, resolveTenantSlug } from "../../utils/tenantSlug";
 import { startJourneyMusicFromGesture } from "../../utils/publicJourneyAudio";
 
+type ElapsedTime = { days: number; hours: number; minutes: number; seconds: number };
+const EMPTY_TIME: ElapsedTime = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+function parseDate(value?: string): Date | null {
+  if (!value) return null;
+  const parsed = new Date(`${value}T00:00:00+07:00`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function getElapsedTime(start: Date | null): ElapsedTime {
+  if (!start) return EMPTY_TIME;
+  const totalSeconds = Math.floor(Math.max(0, Date.now() - start.getTime()) / 1000);
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+  };
+}
+
 export default function PublicAnniversaryPage() {
   const navigate = useNavigate();
   const { slug } = useParams<{ slug?: string }>();
@@ -17,6 +38,7 @@ export default function PublicAnniversaryPage() {
   const { isAuthenticated, loading, hasAccess } = useAuth();
   const { language, t } = useLanguage();
   const [config, setConfig] = useState<PublicSiteConfig | undefined>(undefined);
+  const [elapsed, setElapsed] = useState(EMPTY_TIME);
 
   useEffect(() => {
     let mounted = true;
@@ -38,7 +60,16 @@ export default function PublicAnniversaryPage() {
     };
   }, [language, tenantSlug]);
 
-  const coverBadge = useMemo(() => config?.cover_badge || config?.brand || "My another Z • I'm YourZ", [config]);
+  useEffect(() => {
+    const weddingDate = parseDate(config?.wedding_date);
+    const update = () => setElapsed(getElapsedTime(weddingDate));
+    update();
+    if (!weddingDate) return;
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [config?.wedding_date]);
+
+  const coverBadge = useMemo(() => config?.cover_badge || config?.brand || t("public.brandFallback"), [config, t]);
   const coverTitle = useMemo(() => config?.cover_title || config?.hero_title || t("public.coverTitle"), [config, t]);
   const coverSubtext = useMemo(() => config?.cover_subtext || config?.hero_subtext || t("public.coverSubtitle"), [config, t]);
   const coverCTA = useMemo(() => config?.cover_cta || t("public.startJourney"), [config, t]);
@@ -56,55 +87,36 @@ export default function PublicAnniversaryPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br from-[#fff9f3] via-[#ffece1] to-[#f5d4c8] px-5 py-6 text-[#2b2220]">
-      <div className="mx-auto w-full max-w-[960px] flex-1">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]">{t("public.tag")}</p>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <LanguageSwitcher className="align-middle" />
+    <main className="public-world public-cover-world">
+      <div className="public-page-frame">
+        <nav className="public-nav" aria-label={t("public.pageNavigation")}>
+          <div className="public-nav-links">
+            <LanguageSwitcher className="cassette-language-switcher" />
             {!loading ? (
               isAuthenticated ? (
-                <Link to={authDestination} className="rounded-full bg-[#9c4f46] px-3 py-1.5 font-semibold text-white">{authLabel}</Link>
+                <Link to={authDestination} className="world-link world-link-muted">{authLabel}</Link>
               ) : (
-                <Link to="/app/login" className="rounded-full border border-[#9c4f46]/30 bg-white/70 px-3 py-1.5 font-semibold">{t("public.login")}</Link>
+                <Link to="/app/login" className="world-link world-link-muted">{t("public.login")}</Link>
               )
             ) : null}
           </div>
+        </nav>
+
+        <div className="cover-layout">
+          <CassetteCover
+            t={t}
+            brand={coverBadge}
+            title={coverTitle}
+            note={coverSubtext}
+            cta={coverCTA}
+            elapsed={elapsed}
+            onPlay={handleStartJourney}
+          />
+          <JourneyTracklist t={t} tenantSlug={tenantSlug} />
         </div>
-
-        <ScrollReveal>
-          <section className="relative overflow-hidden rounded-[30px] border border-[#9c4f46]/20 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.92),rgba(244,208,196,0.58))] p-6 text-center sm:p-10">
-            <div className="pointer-events-none absolute -left-12 top-8 h-36 w-36 rounded-full bg-white/45 blur-2xl" />
-            <div className="pointer-events-none absolute -right-10 bottom-8 h-40 w-40 rounded-full bg-[#f0b9a4]/45 blur-2xl" />
-
-            <div className="relative mx-auto max-w-2xl">
-              <ScrollReveal delayMs={80} y={16}>
-                <p className="text-xs uppercase tracking-[0.18em] text-[#6f332f]/75">{coverBadge}</p>
-              </ScrollReveal>
-              <ScrollReveal delayMs={170} y={20}>
-                <h1 className="mt-3 font-display text-5xl leading-[0.94] sm:text-6xl">{coverTitle}</h1>
-              </ScrollReveal>
-              <ScrollReveal delayMs={260} y={22}>
-                <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#2b2220]/78 sm:text-base">{coverSubtext}</p>
-              </ScrollReveal>
-
-              <ScrollReveal delayMs={340} y={24}>
-                <div className="mt-7">
-                  <button
-                    type="button"
-                    onClick={handleStartJourney}
-                    className="inline-flex items-center justify-center rounded-full bg-[#9c4f46] px-7 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(111,51,47,0.35)] transition hover:-translate-y-0.5"
-                  >
-                    {coverCTA}
-                  </button>
-                </div>
-              </ScrollReveal>
-            </div>
-          </section>
-        </ScrollReveal>
       </div>
-      <div className="mx-auto w-full max-w-[960px]">
-        <SiteFooter className="mt-6" />
+      <div className="public-page-frame">
+        <SiteFooter className="cassette-footer mt-6" />
       </div>
     </main>
   );

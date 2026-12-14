@@ -44,28 +44,28 @@ export default function SetupGallerySection({
   onUploadPoster,
 }: SetupGallerySectionProps) {
   return (
-    <article className="space-y-4 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4">
+    <article className="space-y-4 rounded-2xl border border-ultramarine/20 bg-white/65 p-4">
       <div>
-        <p className="text-sm font-semibold">{t("setup.sectionGallery")}</p>
-        <p className="text-xs text-[#2b2220]/70">{t("setup.sectionGalleryHint")}</p>
+        <h2 className="text-lg font-semibold">{t("setup.sectionGallery")}</h2>
+        <p className="text-xs text-tape/70">{t("setup.sectionGalleryHint")}</p>
       </div>
 
-      <div className="space-y-3 rounded-xl border border-[#9c4f46]/15 bg-white/80 p-3">
+      <div className="space-y-3 rounded-xl border border-ultramarine/15 bg-white/80 p-3">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-semibold">{t("setup.galleryPhotos")}</p>
-            <p className="text-xs text-[#2b2220]/70">{t("setup.galleryPhotosHint")}</p>
+            <h3 className="text-base font-semibold">{t("setup.galleryPhotos")}</h3>
+            <p className="text-xs text-tape/70">{t("setup.galleryPhotosHint")}</p>
           </div>
-          <button type="button" onClick={onAddPhoto} className="rounded-xl border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-xs font-semibold">
+          <button type="button" onClick={onAddPhoto} className="rounded-xl border border-ultramarine/30 bg-white px-3 py-1.5 text-xs font-semibold">
             {t("setup.addPhoto")}
           </button>
         </div>
 
-        {galleryPhotos.length === 0 ? <p className="text-sm text-[#2b2220]/65">{t("setup.emptyPhotos")}</p> : null}
+        {galleryPhotos.length === 0 ? <p className="text-sm text-tape/65">{t("setup.emptyPhotos")}</p> : null}
         {galleryPhotos.map((item, index) => (
-          <div key={`photo-${index}`} className="space-y-2 rounded-xl border border-[#9c4f46]/15 bg-white p-3">
+          <div key={`photo-${index}`} className="space-y-2 rounded-xl border border-ultramarine/15 bg-white p-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6f332f]">{t("setup.itemNumber", { number: index + 1 })}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ultramarine-deep">{t("setup.itemNumber", { number: index + 1 })}</p>
               <button type="button" onClick={() => onRemovePhoto(index)} className="rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
                 {t("setup.removeItem")}
               </button>
@@ -77,7 +77,7 @@ export default function SetupGallerySection({
               onChange={(event) => onPhotoFieldChange(index, "id", event.target.value)}
               maxLength={setupFieldLimits.galleryId}
               placeholder={t("setup.placeholder.photoId")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.id} max={setupFieldLimits.galleryId} />
@@ -88,7 +88,7 @@ export default function SetupGallerySection({
               onChange={(event) => onPhotoLocalizedFieldChange(index, "title", event.target.value)}
               maxLength={setupFieldLimits.galleryTitle}
               placeholder={t("setup.placeholder.photoTitle")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.title[editLanguage]} max={setupFieldLimits.galleryTitle} />
@@ -99,7 +99,7 @@ export default function SetupGallerySection({
               onChange={(event) => onPhotoLocalizedFieldChange(index, "caption", event.target.value)}
               maxLength={setupFieldLimits.galleryCaption}
               placeholder={t("setup.placeholder.photoCaption")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.caption[editLanguage]} max={setupFieldLimits.galleryCaption} />
@@ -110,13 +110,13 @@ export default function SetupGallerySection({
               onChange={(event) => onPhotoFieldChange(index, "image_url", event.target.value)}
               maxLength={setupFieldLimits.mediaUrl}
               placeholder={t("setup.placeholder.photoUrl")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.image_url} max={setupFieldLimits.mediaUrl} />
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#9c4f46]/30 bg-white px-3 py-2 text-xs font-semibold text-[#6f332f]">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ultramarine/30 bg-white px-3 py-2 text-xs font-semibold text-ultramarine-deep">
               <input
                 type="file"
                 accept="image/*"
@@ -134,22 +134,22 @@ export default function SetupGallerySection({
         ))}
       </div>
 
-      <div className="space-y-3 rounded-xl border border-[#9c4f46]/15 bg-white/80 p-3">
+      <div className="space-y-3 rounded-xl border border-ultramarine/15 bg-white/80 p-3">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-semibold">{t("setup.galleryVideos")}</p>
-            <p className="text-xs text-[#2b2220]/70">{t("setup.galleryVideosHint")}</p>
+            <h3 className="text-base font-semibold">{t("setup.galleryVideos")}</h3>
+            <p className="text-xs text-tape/70">{t("setup.galleryVideosHint")}</p>
           </div>
-          <button type="button" onClick={onAddVideo} className="rounded-xl border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-xs font-semibold">
+          <button type="button" onClick={onAddVideo} className="rounded-xl border border-ultramarine/30 bg-white px-3 py-1.5 text-xs font-semibold">
             {t("setup.addVideo")}
           </button>
         </div>
 
-        {galleryVideos.length === 0 ? <p className="text-sm text-[#2b2220]/65">{t("setup.emptyVideos")}</p> : null}
+        {galleryVideos.length === 0 ? <p className="text-sm text-tape/65">{t("setup.emptyVideos")}</p> : null}
         {galleryVideos.map((item, index) => (
-          <div key={`video-${index}`} className="space-y-2 rounded-xl border border-[#9c4f46]/15 bg-white p-3">
+          <div key={`video-${index}`} className="space-y-2 rounded-xl border border-ultramarine/15 bg-white p-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6f332f]">{t("setup.itemNumber", { number: index + 1 })}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ultramarine-deep">{t("setup.itemNumber", { number: index + 1 })}</p>
               <button type="button" onClick={() => onRemoveVideo(index)} className="rounded-lg border border-red-300 bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
                 {t("setup.removeItem")}
               </button>
@@ -161,7 +161,7 @@ export default function SetupGallerySection({
               onChange={(event) => onVideoFieldChange(index, "id", event.target.value)}
               maxLength={setupFieldLimits.galleryId}
               placeholder={t("setup.placeholder.videoId")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.id} max={setupFieldLimits.galleryId} />
@@ -172,7 +172,7 @@ export default function SetupGallerySection({
               onChange={(event) => onVideoLocalizedFieldChange(index, "title", event.target.value)}
               maxLength={setupFieldLimits.galleryTitle}
               placeholder={t("setup.placeholder.videoTitle")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.title[editLanguage]} max={setupFieldLimits.galleryTitle} />
@@ -182,7 +182,7 @@ export default function SetupGallerySection({
               onChange={(event) => onVideoLocalizedFieldChange(index, "description", event.target.value)}
               maxLength={setupFieldLimits.galleryDescription}
               placeholder={t("setup.placeholder.videoDescription")}
-              className="min-h-[80px] w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="min-h-[80px] w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.description[editLanguage]} max={setupFieldLimits.galleryDescription} />
@@ -193,7 +193,7 @@ export default function SetupGallerySection({
               onChange={(event) => onVideoFieldChange(index, "video_url", event.target.value)}
               maxLength={setupFieldLimits.mediaUrl}
               placeholder={t("setup.placeholder.videoUrl")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.video_url} max={setupFieldLimits.mediaUrl} />
@@ -204,14 +204,14 @@ export default function SetupGallerySection({
               onChange={(event) => onVideoFieldChange(index, "poster_url", event.target.value)}
               maxLength={setupFieldLimits.mediaUrl}
               placeholder={t("setup.placeholder.posterUrl")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2 text-sm outline-none focus:border-ultramarine"
             />
             <div className="flex justify-end">
               <FieldCounter value={item.poster_url} max={setupFieldLimits.mediaUrl} />
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#9c4f46]/30 bg-white px-3 py-2 text-xs font-semibold text-[#6f332f]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ultramarine/30 bg-white px-3 py-2 text-xs font-semibold text-ultramarine-deep">
                 <input
                   type="file"
                   accept="video/*"
@@ -226,7 +226,7 @@ export default function SetupGallerySection({
                 {uploadingVideoIndex === index ? t("setup.uploading") : t("setup.uploadVideo")}
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#9c4f46]/30 bg-white px-3 py-2 text-xs font-semibold text-[#6f332f]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-ultramarine/30 bg-white px-3 py-2 text-xs font-semibold text-ultramarine-deep">
                 <input
                   type="file"
                   accept="image/*"

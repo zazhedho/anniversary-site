@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import AnniversaryShowcase from "../../components/anniversary/AnniversaryShowcase";
+import { markJourneyTrackVisited } from "../../components/anniversary/journeyTrackHistory";
 import LanguageSwitcher from "../../components/common/LanguageSwitcher";
 import SiteFooter from "../../components/common/SiteFooter";
 import { useAuth } from "../../contexts/AuthContext";
@@ -17,34 +19,28 @@ export default function PublicAnniversaryShowcasePage() {
   const authDestination = canViewDashboard ? "/app/dashboard" : canViewProfile ? "/app/profile" : homePath;
   const authLabel = canViewDashboard ? t("public.dashboard") : t("nav.profile");
 
+  useEffect(() => {
+    markJourneyTrackVisited("letter", tenantSlug);
+  }, [tenantSlug]);
+
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br from-[#fff9f3] via-[#ffece1] to-[#f5d4c8] px-5 py-6 text-[#2b2220]">
-      <div className="mx-auto w-full max-w-[1120px] flex-1">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]">{t("public.tag")}</p>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <LanguageSwitcher className="align-middle" />
-            <Link to={homePath} className="rounded-full border border-[#9c4f46]/30 bg-white/70 px-3 py-1.5 font-semibold">
-              {t("public.startJourney")}
-            </Link>
+    <main className="public-world public-showcase-world">
+      <div className="public-page-frame">
+        <nav className="public-nav" aria-label={t("public.pageNavigation")}>
+          <div className="public-nav-links">
+            <LanguageSwitcher className="cassette-language-switcher" />
+            <Link to={homePath} className="world-link world-link-muted">{t("public.startJourney")}</Link>
             {!loading ? (
               isAuthenticated ? (
-                <Link to={authDestination} className="rounded-full bg-[#9c4f46] px-3 py-1.5 font-semibold text-white">
-                  {authLabel}
-                </Link>
+                <Link to={authDestination} className="world-link world-link-muted">{authLabel}</Link>
               ) : (
-                <Link to="/app/login" className="rounded-full border border-[#9c4f46]/30 bg-white/70 px-3 py-1.5 font-semibold">
-                  {t("public.login")}
-                </Link>
+                <Link to="/app/login" className="world-link world-link-muted">{t("public.login")}</Link>
               )
             ) : null}
           </div>
-        </div>
-
-        <AnniversaryShowcase tenantSlug={tenantSlug} />
-      </div>
-      <div className="mx-auto w-full max-w-[1120px]">
-        <SiteFooter className="mt-6" />
+        </nav>
+        <AnniversaryShowcase tenantSlug={tenantSlug} isPublicExperience />
+        <SiteFooter className="cassette-footer public-showcase-footer" />
       </div>
     </main>
   );

@@ -81,6 +81,7 @@ export default function ScrollReveal({
   return (
     <div
       ref={elementRef}
+      data-visible={visible}
       className={`transition-all ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${visible ? "opacity-100" : "opacity-0"} ${className}`}
       style={{
         transitionDuration: `${finalDuration}ms`,

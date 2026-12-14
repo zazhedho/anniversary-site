@@ -8,18 +8,24 @@ export default function LanguageSwitcher({ className = "" }: LanguageSwitcherPro
   const { language, setLanguage, t } = useLanguage();
 
   return (
-    <div className={`inline-flex items-center rounded-full border border-[#9c4f46]/25 bg-white/70 p-1 text-xs ${className}`.trim()}>
+    <div
+      role="group"
+      aria-label={t("language.switcher")}
+      className={`inline-flex items-center rounded-full border border-ultramarine/25 bg-white/70 p-1 text-xs ${className}`.trim()}
+    >
       <button
         type="button"
         onClick={() => setLanguage("id")}
-        className={`rounded-full px-2.5 py-1 font-semibold ${language === "id" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"}`}
+        aria-pressed={language === "id"}
+        className={`rounded-full px-2.5 py-1 font-semibold ${language === "id" ? "bg-coral text-white" : "text-ultramarine-deep"}`}
       >
         {t("language.id")}
       </button>
       <button
         type="button"
         onClick={() => setLanguage("en")}
-        className={`rounded-full px-2.5 py-1 font-semibold ${language === "en" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"}`}
+        aria-pressed={language === "en"}
+        className={`rounded-full px-2.5 py-1 font-semibold ${language === "en" ? "bg-coral text-white" : "text-ultramarine-deep"}`}
       >
         {t("language.en")}
       </button>

@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthCard from "../../components/common/AuthCard";
 import GoogleIdentityButton from "../../components/common/GoogleIdentityButton";
@@ -26,9 +26,18 @@ export default function LoginPage() {
   const [googleTenantSlug, setGoogleTenantSlug] = useState("");
   const [googleError, setGoogleError] = useState("");
   const [error, setError] = useState("");
+  const googleSlugDialogRef = useRef<HTMLDialogElement>(null);
   const defaultPublicPath = `/${normalizeTenantSlug(import.meta.env.VITE_DEFAULT_PUBLIC_TENANT || "default") || "default"}`;
   const destination = (location.state as { from?: string } | undefined)?.from || "/app/dashboard";
   const showGoogleSlugModal = Boolean(googlePendingToken);
+
+  useEffect(() => {
+    if (!showGoogleSlugModal) return;
+    const dialog = googleSlugDialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [showGoogleSlugModal]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,16 +102,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br from-[#fff9f3] via-[#ffece1] to-[#f5d4c8] px-5 py-10 text-[#2b2220]">
-      <div className="mx-auto grid w-full max-w-[1120px] flex-1 place-items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:place-items-stretch lg:items-center">
-        <section className="hidden lg:block">
-          <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]">{t("login.tag")}</p>
-          <h2 className="mt-3 font-display text-7xl leading-[0.9]">{t("login.heading")}</h2>
-          <p className="mt-4 max-w-xl text-sm text-[#2b2220]/70">
-            {t("login.description")}
-          </p>
-        </section>
-
+    <main className="auth-page auth-form-page flex min-h-screen flex-col px-5 py-8">
+      <div className="auth-content">
         <AuthCard title={t("login.title")} subtitle={t("login.subtitle")}>
           <form onSubmit={onSubmit} className="space-y-3">
             <label className="block">
@@ -111,8 +112,8 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
-                placeholder="you@example.com"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
+                placeholder={t("common.emailPlaceholder")}
                 required
               />
             </label>
@@ -122,25 +123,24 @@ export default function LoginPage() {
               <PasswordInput
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
-                placeholder="********"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 required
               />
             </label>
 
-            {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+            {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(112,51,47,0.24)] disabled:opacity-70"
+              className="w-full rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(112,51,47,0.24)] disabled:opacity-70"
             >
               {loading ? t("login.signingIn") : t("login.submit")}
             </button>
 
             <div className="relative py-1">
-              <div className="h-px w-full bg-[#9c4f46]/20" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff7f1] px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6f332f]/70">
+              <div className="h-px w-full bg-coral/20" />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-label px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ultramarine-deep/70">
                 {t("common.or")}
               </span>
             </div>
@@ -156,21 +156,21 @@ export default function LoginPage() {
               }}
             />
 
-            {googleError ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
+            {googleError ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
 
-            <div className="space-y-1 text-sm text-[#2b2220]/70">
+            <div className="space-y-1 text-sm text-tape/70">
               <p>
-                {t("login.noAccount")} <Link to="/app/register" className="font-semibold text-[#6f332f]">{t("login.register")}</Link>
+                {t("login.noAccount")} <Link to="/app/register" className="font-semibold text-ultramarine-deep">{t("login.register")}</Link>
               </p>
               <p>
-                <Link to="/app/forgot-password" className="font-semibold text-[#6f332f]">{t("login.forgotPrompt")}</Link>
+                <Link to="/app/forgot-password" className="font-semibold text-ultramarine-deep">{t("login.forgotPrompt")}</Link>
               </p>
             </div>
 
             <div className="pt-1 flex justify-end">
               <Link
                 to={defaultPublicPath}
-                className="inline-flex items-center rounded-full border border-[#9c4f46]/30 bg-white px-3 py-1.5 text-sm font-semibold text-[#6f332f] transition hover:-translate-y-0.5 hover:bg-[#fff6f0]"
+                className="inline-flex items-center rounded-full border border-ultramarine/30 bg-white px-3 py-1.5 text-sm font-semibold text-ultramarine-deep transition hover:-translate-y-0.5 hover:bg-label"
               >
                 {t("login.viewPublic")}
               </Link>
@@ -183,11 +183,9 @@ export default function LoginPage() {
       </div>
 
       {showGoogleSlugModal ? (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#2b2220]/55 px-4 py-6">
-          <div className="w-full max-w-md rounded-2xl border border-[#9c4f46]/20 bg-[#fff9f3] p-4 shadow-[0_18px_40px_rgba(43,34,32,0.24)] sm:p-5">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]/80">{t("login.google")}</p>
-            <h3 className="mt-1 font-display text-4xl leading-[0.95]">{t("login.googleSlugTitle")}</h3>
-            <p className="mt-2 text-sm text-[#2b2220]/75">{t("login.googleNeedSlug")}</p>
+        <dialog ref={googleSlugDialogRef} aria-labelledby="login-google-slug-title" className="auth-dialog" onCancel={(event) => { event.preventDefault(); closeGoogleSlugModal(); }}>
+            <h2 id="login-google-slug-title" className="auth-title">{t("login.googleSlugTitle")}</h2>
+            <p className="mt-2 text-sm text-tape/75">{t("login.googleNeedSlug")}</p>
 
             <div className="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900">
               <p>{t("login.googleSlugRuleOnce")}</p>
@@ -200,22 +198,23 @@ export default function LoginPage() {
                 type="text"
                 value={googleTenantSlug}
                 onChange={(event) => setGoogleTenantSlug(normalizeTenantSlugInput(event.target.value))}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 placeholder={t("register.tenantSlugPlaceholder")}
                 minLength={3}
                 maxLength={100}
+                autoFocus
                 required
               />
             </label>
 
-            {googleError ? <p className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
+            {googleError ? <p role="alert" aria-live="assertive" className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
 
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={closeGoogleSlugModal}
                 disabled={googleLoading}
-                className="rounded-full border border-[#9c4f46]/25 bg-white px-4 py-2 text-sm font-semibold text-[#6f332f] disabled:opacity-70"
+                className="rounded-full border border-ultramarine/25 bg-white px-4 py-2 text-sm font-semibold text-ultramarine-deep disabled:opacity-70"
               >
                 {t("login.googleCancel")}
               </button>
@@ -225,13 +224,12 @@ export default function LoginPage() {
                   void onSubmitGoogleSlug();
                 }}
                 disabled={googleLoading || normalizeTenantSlug(googleTenantSlug).length < 3}
-                className="rounded-full bg-[#9c4f46] px-5 py-2 text-sm font-semibold text-white disabled:opacity-70"
+                className="rounded-full bg-coral px-5 py-2 text-sm font-semibold text-white disabled:opacity-70"
               >
                 {googleLoading ? t("login.googleLoading") : t("login.googleContinue")}
               </button>
             </div>
-          </div>
-        </div>
+        </dialog>
       ) : null}
     </main>
   );

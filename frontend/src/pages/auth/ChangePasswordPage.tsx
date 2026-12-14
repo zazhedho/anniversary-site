@@ -63,10 +63,9 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <section className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5 max-w-xl">
-      <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("changePassword.tag")}</p>
+    <section className="rounded-2xl border border-ultramarine/20 bg-white/65 p-5 max-w-xl">
       <h1 className="mt-2 font-display text-4xl leading-none">{t("changePassword.title")}</h1>
-      <p className="mt-2 text-sm text-[#2b2220]/70">{t("changePassword.subtitle")}</p>
+      <p className="mt-2 text-sm text-tape/70">{t("changePassword.subtitle")}</p>
 
       <form onSubmit={onSubmit} className="mt-4 space-y-3">
         <label className="block">
@@ -74,7 +73,7 @@ export default function ChangePasswordPage() {
           <PasswordInput
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -84,7 +83,7 @@ export default function ChangePasswordPage() {
           <PasswordInput
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -94,19 +93,19 @@ export default function ChangePasswordPage() {
           <PasswordInput
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
         <PasswordValidationHint password={newPassword} confirmPassword={confirmPassword} showMatchHint />
 
-        {message ? <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {message ? <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+          className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
         >
           {saving ? t("changePassword.updating") : t("changePassword.submit")}
         </button>

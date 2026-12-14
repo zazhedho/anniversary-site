@@ -6,12 +6,6 @@ export function resolveRomanticBranch(noCount: number): RomanticBranch {
   return "instant";
 }
 
-export function romanticTagKey(branch: RomanticBranch): string {
-  if (branch === "dramatic") return "showcase.game.romanticTagDramatic";
-  if (branch === "playful") return "showcase.game.romanticTagPlayful";
-  return "showcase.game.romanticTagInstant";
-}
-
 export function romanticLineKeys(branch: RomanticBranch): string[] {
   if (branch === "dramatic") {
     return [

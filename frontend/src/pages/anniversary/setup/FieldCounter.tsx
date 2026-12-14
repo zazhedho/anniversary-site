@@ -4,5 +4,5 @@ type FieldCounterProps = {
 };
 
 export default function FieldCounter({ value, max }: FieldCounterProps) {
-  return <span className="text-[11px] font-medium text-[#2b2220]/55">{value.length}/{max}</span>;
+  return <span className="text-[11px] font-medium text-tape/55">{value.length}/{max}</span>;
 }

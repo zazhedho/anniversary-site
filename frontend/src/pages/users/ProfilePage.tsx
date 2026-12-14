@@ -114,51 +114,50 @@ export default function ProfilePage() {
 
   return (
     <section className="space-y-4">
-      <article className="relative overflow-hidden rounded-3xl border border-[#9c4f46]/20 bg-[linear-gradient(130deg,rgba(255,255,255,0.92),rgba(252,231,224,0.88),rgba(246,214,202,0.88))] p-5 sm:p-6">
+      <article className="relative overflow-hidden rounded-3xl border border-ultramarine/20 bg-[linear-gradient(130deg,rgba(255,255,255,0.92),rgba(252,231,224,0.88),rgba(246,214,202,0.88))] p-5 sm:p-6">
         <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.65),rgba(156,79,70,0.1))]" />
         <div className="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.6),rgba(156,79,70,0.08))]" />
 
         <div className="relative">
-          <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("profile.tag")}</p>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="font-display text-4xl leading-none">{t("profile.title")}</h1>
-              <p className="mt-2 text-sm text-[#2b2220]/70">{t("profile.subtitle")}</p>
+              <p className="mt-2 text-sm text-tape/70">{t("profile.subtitle")}</p>
             </div>
-            <div className="inline-flex items-center gap-3 self-start rounded-2xl border border-[#9c4f46]/25 bg-white/70 px-3 py-2">
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-[#9c4f46] to-[#6f332f] text-sm font-bold text-white">
+            <div className="inline-flex items-center gap-3 self-start rounded-2xl border border-ultramarine/25 bg-white/70 px-3 py-2">
+              <div className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-coral to-ultramarine-deep text-sm font-bold text-white">
                 {profileInitials}
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#2b2220]">{displayName}</p>
-                <p className="text-xs text-[#2b2220]/65">{displayRole}</p>
+                <p className="text-sm font-semibold text-tape">{displayName}</p>
+                <p className="text-xs text-tape/65">{displayRole}</p>
               </div>
             </div>
           </div>
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[#9c4f46]/20 bg-white/75 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#6f332f]/80">{t("common.name")}</p>
-            <p className="text-sm font-semibold text-[#2b2220]">{displayName}</p>
+          <div className="rounded-2xl border border-ultramarine/20 bg-white/75 px-3 py-2">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-ultramarine-deep/80">{t("common.name")}</p>
+            <p className="text-sm font-semibold text-tape">{displayName}</p>
           </div>
-          <div className="rounded-2xl border border-[#9c4f46]/20 bg-white/75 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#6f332f]/80">{t("common.email")}</p>
-            <p className="truncate text-sm font-semibold text-[#2b2220]">{displayEmail}</p>
+          <div className="rounded-2xl border border-ultramarine/20 bg-white/75 px-3 py-2">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-ultramarine-deep/80">{t("common.email")}</p>
+            <p className="truncate text-sm font-semibold text-tape">{displayEmail}</p>
           </div>
-          <div className="rounded-2xl border border-[#9c4f46]/20 bg-white/75 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#6f332f]/80">{t("common.phone")}</p>
-            <p className="text-sm font-semibold text-[#2b2220]">{displayPhone}</p>
+          <div className="rounded-2xl border border-ultramarine/20 bg-white/75 px-3 py-2">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-ultramarine-deep/80">{t("common.phone")}</p>
+            <p className="text-sm font-semibold text-tape">{displayPhone}</p>
           </div>
-          <div className="rounded-2xl border border-[#9c4f46]/20 bg-white/75 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-[0.08em] text-[#6f332f]/80">{t("profile.roleLabel")}</p>
-            <p className="text-sm font-semibold text-[#2b2220]">{displayRole}</p>
+          <div className="rounded-2xl border border-ultramarine/20 bg-white/75 px-3 py-2">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-ultramarine-deep/80">{t("profile.roleLabel")}</p>
+            <p className="text-sm font-semibold text-tape">{displayRole}</p>
           </div>
         </div>
       </article>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <form onSubmit={onSubmitProfile} className="space-y-3 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
+        <form onSubmit={onSubmitProfile} className="space-y-3 rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
           <p className="text-sm font-semibold">{t("profile.save")}</p>
           {!canUpdateProfile ? <p className="text-sm text-amber-700">{t("profile.noUpdatePermission")}</p> : null}
 
@@ -168,7 +167,7 @@ export default function ProfilePage() {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdateProfile}
             />
@@ -180,7 +179,7 @@ export default function ProfilePage() {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdateProfile}
             />
@@ -192,7 +191,7 @@ export default function ProfilePage() {
               type="text"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdateProfile}
             />
@@ -204,15 +203,15 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={profileSaving || !canUpdateProfile}
-            className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+            className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
           >
             {profileSaving ? t("profile.saving") : t("profile.save")}
           </button>
         </form>
 
-        <form onSubmit={onSubmitPassword} className="space-y-3 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
+        <form onSubmit={onSubmitPassword} className="space-y-3 rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
           <p className="text-sm font-semibold">{t("changePassword.title")}</p>
-          <p className="text-sm text-[#2b2220]/70">{t("changePassword.subtitle")}</p>
+          <p className="text-sm text-tape/70">{t("changePassword.subtitle")}</p>
           {!canUpdatePassword ? <p className="text-sm text-amber-700">{t("profile.noPasswordPermission")}</p> : null}
 
           <label className="block">
@@ -220,7 +219,7 @@ export default function ProfilePage() {
             <PasswordInput
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdatePassword}
             />
@@ -231,7 +230,7 @@ export default function ProfilePage() {
             <PasswordInput
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdatePassword}
             />
@@ -242,7 +241,7 @@ export default function ProfilePage() {
             <PasswordInput
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               disabled={!canUpdatePassword}
             />
@@ -255,7 +254,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={passwordSaving || !canUpdatePassword}
-            className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+            className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
           >
             {passwordSaving ? t("changePassword.updating") : t("changePassword.submit")}
           </button>
