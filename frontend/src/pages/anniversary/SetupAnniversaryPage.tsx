@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LocaleContext";
 import { useNotification } from "../../contexts/NotificationContext";
@@ -14,10 +14,8 @@ import SetupLanguageCard from "./setup/sections/SetupLanguageCard";
 import SetupMemoriesSection from "./setup/sections/SetupMemoriesSection";
 import SetupMapSection from "./setup/sections/SetupMapSection";
 import SetupMomentsSection from "./setup/sections/SetupMomentsSection";
-import SetupSaveSection from "./setup/sections/SetupSaveSection";
 import SetupStorySection from "./setup/sections/SetupStorySection";
 import SetupTimelineSection from "./setup/sections/SetupTimelineSection";
-import SetupScrollToSaveButton from "./setup/sections/SetupScrollToSaveButton";
 import SetupLivePreviewCard from "./setup/sections/SetupLivePreviewCard";
 import { normalizeTenantSlug, normalizeTenantSlugInput } from "../../utils/tenantSlug";
 import { setupFieldLimits } from "./setup/fieldLimits";
@@ -33,6 +31,30 @@ import { EMPTY_SETUP_FORM } from "./setup/types";
 
 const SETUP_TENANT_SLUG_KEY = "anniv_setup_tenant_slug";
 const MAX_YEAR_VALUE = 9999;
+const SETUP_TAB_GROUPS = [
+  {
+    id: "side-a",
+    labelKey: "public.sideA",
+    tabs: [
+      { id: "basic", labelKey: "setup.sectionBasic" },
+      { id: "story", labelKey: "setup.sectionStory" },
+      { id: "timeline", labelKey: "setup.sectionTimeline" },
+    ],
+  },
+  {
+    id: "side-b",
+    labelKey: "public.sideB",
+    tabs: [
+      { id: "moments", labelKey: "setup.sectionMoments" },
+      { id: "memories", labelKey: "setup.sectionMemories" },
+      { id: "map", labelKey: "setup.sectionMap" },
+      { id: "gallery", labelKey: "setup.sectionGallery" },
+    ],
+  },
+] as const;
+
+const SETUP_TABS = [...SETUP_TAB_GROUPS[0].tabs, ...SETUP_TAB_GROUPS[1].tabs] as const;
+type SetupTabId = (typeof SETUP_TABS)[number]["id"];
 
 const ROOT_LOCALIZED_LIMITS: Record<RootLocalizedKey, number> = {
   brand: setupFieldLimits.brand,
@@ -61,6 +83,8 @@ export default function SetupAnniversaryPage() {
   const [previewLanguage, setPreviewLanguage] = useState<EditLanguage>(language);
   const [form, setForm] = useState<SetupForm>(EMPTY_SETUP_FORM);
   const [previewForm, setPreviewForm] = useState<SetupForm>(EMPTY_SETUP_FORM);
+  const [activeTab, setActiveTab] = useState<SetupTabId>("basic");
+  const [readinessExpanded, setReadinessExpanded] = useState(false);
   const [advancedJson, setAdvancedJson] = useState("{}");
   const [fetching, setFetching] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,6 +97,7 @@ export default function SetupAnniversaryPage() {
   const [error, setError] = useState("");
   const [hasPendingPreviewChanges, setHasPendingPreviewChanges] = useState(false);
   const hasFormInitialized = useRef(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const tenantOptions = useMemo(
     () =>
@@ -382,7 +407,6 @@ export default function SetupAnniversaryPage() {
       setPreviewForm(normalized);
       setHasPendingPreviewChanges(false);
       const text = t("setup.configLoaded");
-      setMessage(text);
       notifySuccess(text);
     } catch (err) {
       const text = err instanceof Error ? err.message : t("setup.configLoadFailed");
@@ -395,6 +419,14 @@ export default function SetupAnniversaryPage() {
 
   async function onSaveConfig(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!form.brand[editLanguage].trim() || !form.couple_names[editLanguage].trim() || !form.wedding_date) {
+      const text = t("setup.requiredBasics");
+      setActiveTab("basic");
+      setMessage("");
+      setError(text);
+      notifyError(text);
+      return;
+    }
     const selectedSlug = requireTenantSlug();
     if (!selectedSlug) return;
 
@@ -507,40 +539,111 @@ export default function SetupAnniversaryPage() {
     }
   }
 
-  function scrollToSaveSection() {
-    const saveAnchor = document.getElementById("setup-save-anchor");
-    if (saveAnchor) {
-      saveAnchor.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }
-
   function refreshPreview() {
     setPreviewForm(form);
     setHasPendingPreviewChanges(false);
   }
 
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const currentIndex = SETUP_TABS.findIndex((tab) => tab.id === activeTab);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (currentIndex + 1) % SETUP_TABS.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (currentIndex + SETUP_TABS.length - 1) % SETUP_TABS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = SETUP_TABS.length - 1;
+    else return;
+    event.preventDefault();
+    setActiveTab(SETUP_TABS[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
+  const localizedFields = [
+    form.brand,
+    form.couple_names,
+    form.cover_badge,
+    form.cover_title,
+    form.cover_subtext,
+    form.cover_cta,
+    form.hero_title,
+    form.hero_subtext,
+    form.letter,
+    form.footer_text,
+    ...form.timeline.flatMap((item) => [item.title, item.description]),
+    ...form.memory_cards.flatMap((item) => [item.title, item.summary, item.note]),
+    ...form.map_points.flatMap((item) => [item.title, item.note]),
+    ...form.annual_moments.flatMap((item) => [item.title, item.note]),
+    ...form.gallery_photos.flatMap((item) => [item.title, item.caption]),
+    ...form.gallery_videos.flatMap((item) => [item.title, item.description]),
+  ];
+  const idCoverage = localizedFields.filter((field) => field.id.trim()).length;
+  const enCoverage = localizedFields.filter((field) => field.en.trim()).length;
+  const sectionHasContent: Record<SetupTabId, boolean> = {
+    basic: Boolean(form.brand.id.trim() || form.brand.en.trim() || form.couple_names.id.trim() || form.couple_names.en.trim() || form.wedding_date),
+    story: [form.cover_badge, form.cover_title, form.cover_subtext, form.cover_cta, form.hero_title, form.hero_subtext, form.letter, form.footer_text].some((field) => field.id.trim() || field.en.trim()),
+    timeline: form.timeline.some((item) => item.title.id.trim() || item.title.en.trim() || item.description.id.trim() || item.description.en.trim()),
+    moments: form.annual_moments.some((item) => item.title.id.trim() || item.title.en.trim() || item.note.id.trim() || item.note.en.trim() || item.date),
+    memories: form.memory_cards.some((item) => item.title.id.trim() || item.title.en.trim() || item.summary.id.trim() || item.summary.en.trim() || item.note.id.trim() || item.note.en.trim()),
+    map: form.map_points.some((item) => item.title.id.trim() || item.title.en.trim() || item.note.id.trim() || item.note.en.trim() || item.lat || item.lng),
+    gallery: form.gallery_photos.some((item) => item.title.id.trim() || item.title.en.trim() || item.caption.id.trim() || item.caption.en.trim() || item.image_url)
+      || form.gallery_videos.some((item) => item.title.id.trim() || item.title.en.trim() || item.description.id.trim() || item.description.en.trim() || item.video_url),
+  };
+  const filledSections = Object.values(sectionHasContent).filter(Boolean).length;
+
   return (
-    <section className="space-y-4">
+    <section className="setup-page space-y-4">
       <SetupHeaderCard t={t} />
-      <SetupAccessCard
-        t={t}
-        tenantSlug={tenantSlug}
-        tenantOptions={tenantOptions}
-        fetching={fetching}
-        onTenantSlugChange={(value) => setTenantSlug(clampText(normalizeTenantSlugInput(value), setupFieldLimits.tenantSlug))}
-        onLoadConfig={loadConfig}
-      />
-      <SetupLanguageCard t={t} editLanguage={editLanguage} onChangeLanguage={setEditLanguage} />
-      {message ? <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-      {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)]">
-        <div className="order-2 space-y-4 xl:order-1">
-          <form onSubmit={onSaveConfig} className="space-y-4">
+      <div className="setup-toolbar">
+        <SetupAccessCard
+          t={t}
+          tenantSlug={tenantSlug}
+          tenantOptions={tenantOptions}
+          fetching={fetching}
+          onTenantSlugChange={(value) => setTenantSlug(clampText(normalizeTenantSlugInput(value), setupFieldLimits.tenantSlug))}
+          onLoadConfig={loadConfig}
+        />
+        <SetupLanguageCard t={t} editLanguage={editLanguage} onChangeLanguage={setEditLanguage} />
+      </div>
+      {message ? <p role="status" aria-live="polite" className="setup-status setup-status-success">{message}</p> : null}
+      {error ? <p role="alert" aria-live="assertive" className="setup-status setup-status-error">{error}</p> : null}
+      <div className="setup-workspace">
+        <nav className="setup-tab-rail" role="tablist" aria-label={t("setup.readiness.tabs")}>
+          {SETUP_TAB_GROUPS.map((group) => (
+            <div className="setup-tab-group" key={group.id}>
+              <h2 className="setup-tab-group-label">
+                <span>{t(group.labelKey)}</span>
+                <span className="setup-tab-group-count" aria-hidden="true">{String(group.tabs.length).padStart(2, "0")}</span>
+              </h2>
+              {group.tabs.map((tab) => {
+                const tabIndex = SETUP_TABS.findIndex((item) => item.id === tab.id);
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(element) => { tabRefs.current[tabIndex] = element; }}
+                    id={`setup-tab-${tab.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    aria-controls="setup-active-panel"
+                    tabIndex={activeTab === tab.id ? 0 : -1}
+                    onClick={() => setActiveTab(tab.id)}
+                    onKeyDown={handleTabKeyDown}
+                    className={`setup-tab${activeTab === tab.id ? " is-active" : ""}`}
+                  >
+                    {t(tab.labelKey)}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <form id="setup-config-form" onSubmit={onSaveConfig} aria-busy={saving} className="setup-editor-form">
+          <div id="setup-active-panel" role="tabpanel" aria-labelledby={`setup-tab-${activeTab}`} tabIndex={0} className="setup-active-panel">
+            {activeTab === "basic" ? (
             <SetupBasicSection
               t={t}
               form={form}
               editLanguage={editLanguage}
-              saving={saving}
               onLocalizedFieldChange={setLocalizedField}
               onWeddingDateChange={(value) => setForm((prev) => ({ ...prev, wedding_date: value }))}
               onMusicUrlChange={(value) => setForm((prev) => ({ ...prev, music_url: clampText(value, setupFieldLimits.musicUrl) }))}
@@ -550,7 +653,9 @@ export default function SetupAnniversaryPage() {
               onUploadVoice={uploadVoice}
               uploadingVoice={uploadingVoice}
             />
-            <SetupStorySection t={t} form={form} editLanguage={editLanguage} onLocalizedFieldChange={setLocalizedField} />
+            ) : null}
+            {activeTab === "story" ? <SetupStorySection t={t} form={form} editLanguage={editLanguage} onLocalizedFieldChange={setLocalizedField} /> : null}
+            {activeTab === "timeline" ? (
             <SetupTimelineSection
               t={t}
               editLanguage={editLanguage}
@@ -559,6 +664,8 @@ export default function SetupAnniversaryPage() {
               onRemoveTimeline={removeTimeline}
               onTimelineFieldChange={setTimelineField}
             />
+            ) : null}
+            {activeTab === "memories" ? (
             <SetupMemoriesSection
               t={t}
               editLanguage={editLanguage}
@@ -567,6 +674,8 @@ export default function SetupAnniversaryPage() {
               onRemoveMemory={removeMemory}
               onMemoryFieldChange={setMemoryField}
             />
+            ) : null}
+            {activeTab === "map" ? (
             <SetupMapSection
               t={t}
               editLanguage={editLanguage}
@@ -576,6 +685,8 @@ export default function SetupAnniversaryPage() {
               onMapPointLocalizedFieldChange={setMapPointLocalizedField}
               onMapPointCoordinateChange={setMapPointCoordinateField}
             />
+            ) : null}
+            {activeTab === "moments" ? (
             <SetupMomentsSection
               t={t}
               editLanguage={editLanguage}
@@ -584,6 +695,8 @@ export default function SetupAnniversaryPage() {
               onRemoveMoment={removeMoment}
               onMomentFieldChange={setMomentField}
             />
+            ) : null}
+            {activeTab === "gallery" ? (
             <SetupGallerySection
               t={t}
               editLanguage={editLanguage}
@@ -604,31 +717,82 @@ export default function SetupAnniversaryPage() {
               onUploadVideo={uploadVideo}
               onUploadPoster={uploadPoster}
             />
-            <div id="setup-save-anchor">
-              <SetupSaveSection t={t} saving={saving} />
+            ) : null}
+          </div>
+        </form>
+
+        <aside className="setup-side-column">
+          <section className="setup-readiness-panel" aria-label={t("setup.readiness.title")}>
+            <div className="setup-readiness-heading">
+              <h2 id="setup-readiness-desktop-title">{t("setup.readiness.title")}</h2>
+              <span className="setup-readiness-count" aria-hidden="true">{filledSections}/{SETUP_TABS.length}</span>
             </div>
-          </form>
-          <SetupAdvancedJsonSection
-            t={t}
-            advancedJson={advancedJson}
-            onAdvancedJsonChange={(value) => setAdvancedJson(clampText(value, setupFieldLimits.advancedJson))}
-            onApplyJson={applyJsonToForm}
-            onRefreshJson={() => setAdvancedJson(toPrettyJson(toPayload(form)))}
-          />
-        </div>
-        <div className="hidden xl:block xl:order-2">
-          <SetupLivePreviewCard
-            t={t}
-            form={previewForm}
-            tenantSlug={tenantSlug}
-            previewLanguage={previewLanguage}
-            onChangePreviewLanguage={setPreviewLanguage}
-            onRefreshPreview={refreshPreview}
-            hasPendingChanges={hasPendingPreviewChanges}
-          />
-        </div>
+            <button
+              type="button"
+              aria-expanded={readinessExpanded}
+              aria-controls="setup-readiness-details"
+              title={t("setup.readiness.title")}
+              onClick={() => setReadinessExpanded((expanded) => !expanded)}
+              className="setup-readiness-toggle"
+            >
+              <span>{t("setup.readiness.title")}</span>
+              <span className="setup-readiness-count">{filledSections}/{SETUP_TABS.length}</span>
+            </button>
+            <div id="setup-readiness-details" className={`setup-readiness-details${readinessExpanded ? " is-open" : ""}`}>
+              <p className="setup-readiness-progress">{t("setup.readiness.progress", { count: filledSections, total: SETUP_TABS.length })}</p>
+              <ul className="setup-readiness-list">
+                {SETUP_TABS.map((tab) => (
+                  <li key={tab.id}>
+                    <span>{t(tab.labelKey)}</span>
+                    <span className={sectionHasContent[tab.id] ? "setup-ready" : "setup-empty"}>
+                      {t(sectionHasContent[tab.id] ? "setup.readiness.filled" : "setup.readiness.empty")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="setup-language-coverage">
+                <div><dt>{t("setup.readiness.idCoverage")}</dt><dd>{idCoverage}/{localizedFields.length}</dd></div>
+                <div><dt>{t("setup.readiness.enCoverage")}</dt><dd>{enCoverage}/{localizedFields.length}</dd></div>
+              </dl>
+            </div>
+            <div className="setup-readiness-actions">
+              <button type="submit" form="setup-config-form" disabled={saving || fetching} className="setup-save-button">
+                {saving ? t("setup.saving") : t("setup.saveAll")}
+              </button>
+              <button
+                type="button"
+                onClick={refreshPreview}
+                disabled={!hasPendingPreviewChanges}
+                aria-label={t("setup.preview.refresh")}
+                title={t("setup.preview.refresh")}
+                className="setup-refresh-button"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M20 7v5h-5M4 17v-5h5m10-1a7 7 0 0 0-12.6-3M5.6 13a7 7 0 0 0 12.6 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="setup-refresh-label" aria-hidden="true">{t("setup.preview.refresh")}</span>
+              </button>
+            </div>
+          </section>
+          <div className="hidden xl:block">
+            <SetupLivePreviewCard
+              t={t}
+              form={previewForm}
+              tenantSlug={tenantSlug}
+              previewLanguage={previewLanguage}
+              onChangePreviewLanguage={setPreviewLanguage}
+              hasPendingChanges={hasPendingPreviewChanges}
+            />
+          </div>
+        </aside>
       </div>
-      <SetupScrollToSaveButton onClick={scrollToSaveSection} />
+      <SetupAdvancedJsonSection
+        t={t}
+        advancedJson={advancedJson}
+        onAdvancedJsonChange={(value) => setAdvancedJson(clampText(value, setupFieldLimits.advancedJson))}
+        onApplyJson={applyJsonToForm}
+        onRefreshJson={() => setAdvancedJson(toPrettyJson(toPayload(form)))}
+      />
     </section>
   );
 }

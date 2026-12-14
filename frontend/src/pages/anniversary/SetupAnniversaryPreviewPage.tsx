@@ -16,14 +16,14 @@ export default function SetupAnniversaryPreviewPage() {
 
   if (!payload) {
     return (
-      <main className="min-h-screen bg-[#fff3eb] px-3 py-4 text-[#2b2220]">
-        <p className="rounded-xl border border-[#9c4f46]/20 bg-white/75 p-3 text-sm">{t("setup.preview.frameEmpty")}</p>
+      <main className="public-world setup-preview-world">
+        <p className="rounded-xl border border-ultramarine/20 bg-white/75 p-3 text-sm text-tape">{t("setup.preview.frameEmpty")}</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#fff3eb] py-2">
+    <main className="public-world setup-preview-world">
       <div className="flex w-full justify-center">
         <div style={{ width: previewWidthPercent, transform: `scale(${previewScale})`, transformOrigin: "top center" }}>
           <AnniversaryShowcase previewPayload={payload} isSetupPreview />

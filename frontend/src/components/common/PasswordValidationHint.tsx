@@ -14,11 +14,10 @@ type PasswordValidationHintProps = {
 };
 
 function strengthColor(level: PasswordStrength): string {
-  if (level === "weak") return "#dc2626";
-  if (level === "fair") return "#d97706";
-  if (level === "good") return "#16a34a";
-  if (level === "strong") return "#15803d";
-  return "#cbd5e1";
+  if (level === "weak") return "var(--error)";
+  if (level === "fair") return "var(--warning)";
+  if (level === "good" || level === "strong") return "var(--success)";
+  return "#526077";
 }
 
 export default function PasswordValidationHint({
@@ -37,7 +36,7 @@ export default function PasswordValidationHint({
   }
 
   return (
-    <div className="rounded-xl border border-[#9c4f46]/20 bg-white/60 p-3">
+    <div className="rounded-xl border border-ultramarine/20 bg-white/60 p-3">
       {password ? (
         <>
           <div className="h-1.5 overflow-hidden rounded-full bg-[#eadad3]">
@@ -47,10 +46,10 @@ export default function PasswordValidationHint({
             />
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <p className="text-xs font-semibold" style={{ color: strengthColor(strength) }}>
+            <p role="status" aria-live="polite" aria-atomic="true" className="text-xs font-semibold" style={{ color: strengthColor(strength) }}>
               {t(`password.strength.${strength}`)}
             </p>
-            <p className="text-xs text-[#2b2220]/65">{t("password.rulesProgress", { count: passed, total: 5 })}</p>
+            <p className="text-xs text-tape/65">{t("password.rulesProgress", { count: passed, total: 5 })}</p>
           </div>
 
           <div className="mt-2 grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
@@ -61,8 +60,11 @@ export default function PasswordValidationHint({
               ["password.rule.number", validation.hasNumber],
               ["password.rule.symbol", validation.hasSymbol],
             ].map(([key, ok]) => (
-              <p key={String(key)} className={ok ? "text-emerald-700" : "text-[#2b2220]/60"}>
-                {ok ? "✓" : "○"} {t(String(key))}
+              <p key={String(key)} className={`password-rule${ok ? " is-valid" : ""}`}>
+                <svg className="password-rule-state" viewBox="0 0 16 16" aria-hidden="true">
+                  {ok ? <path d="m3 8 3 3 7-7" /> : <circle cx="8" cy="8" r="5.5" />}
+                </svg>
+                {t(String(key))}
               </p>
             ))}
           </div>
@@ -70,8 +72,11 @@ export default function PasswordValidationHint({
       ) : null}
 
       {showMatchHint && confirmPassword ? (
-        <p className={`mt-2 text-xs font-semibold ${password === confirmPassword ? "text-emerald-700" : "text-red-700"}`}>
-          {password === confirmPassword ? `✓ ${t("password.match")}` : `○ ${t("password.mismatch")}`}
+        <p className={`password-match${password === confirmPassword ? " is-valid" : " is-invalid"}`}>
+          <svg className="password-rule-state" viewBox="0 0 16 16" aria-hidden="true">
+            {password === confirmPassword ? <path d="m3 8 3 3 7-7" /> : <circle cx="8" cy="8" r="5.5" />}
+          </svg>
+          {password === confirmPassword ? t("password.match") : t("password.mismatch")}
         </p>
       ) : null}
     </div>

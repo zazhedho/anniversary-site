@@ -6,7 +6,6 @@ type SetupBasicSectionProps = {
   t: TranslateFn;
   form: SetupForm;
   editLanguage: EditLanguage;
-  saving: boolean;
   onLocalizedFieldChange: (key: RootLocalizedKey, value: string) => void;
   onWeddingDateChange: (value: string) => void;
   onMusicUrlChange: (value: string) => void;
@@ -21,7 +20,6 @@ export default function SetupBasicSection({
   t,
   form,
   editLanguage,
-  saving,
   onLocalizedFieldChange,
   onWeddingDateChange,
   onMusicUrlChange,
@@ -32,19 +30,12 @@ export default function SetupBasicSection({
   uploadingVoice,
 }: SetupBasicSectionProps) {
   return (
-    <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4">
+    <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold">{t("setup.sectionBasic")}</p>
-          <p className="text-xs text-[#2b2220]/70">{t("setup.sectionBasicHint")}</p>
+          <h2 className="text-lg font-semibold">{t("setup.sectionBasic")}</h2>
+          <p className="text-xs text-tape/70">{t("setup.sectionBasicHint")}</p>
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-        >
-          {saving ? t("setup.saving") : t("setup.saveAll")}
-        </button>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -59,7 +50,7 @@ export default function SetupBasicSection({
             onChange={(event) => onLocalizedFieldChange("brand", event.target.value)}
             maxLength={setupFieldLimits.brand}
             placeholder={t("setup.placeholder.brand")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -75,7 +66,7 @@ export default function SetupBasicSection({
             onChange={(event) => onLocalizedFieldChange("couple_names", event.target.value)}
             maxLength={setupFieldLimits.coupleNames}
             placeholder={t("setup.placeholder.coupleNames")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -88,7 +79,7 @@ export default function SetupBasicSection({
             onChange={(event) => onWeddingDateChange(event.target.value)}
             placeholder={t("setup.placeholder.weddingDate")}
             title={t("setup.placeholder.weddingDate")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
           />
         </label>
@@ -105,10 +96,10 @@ export default function SetupBasicSection({
               onChange={(event) => onMusicUrlChange(event.target.value)}
               maxLength={setupFieldLimits.musicUrl}
               placeholder={t("setup.placeholder.musicUrl")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             />
             <label
-              className={`inline-flex h-[42px] w-full items-center justify-center rounded-xl border border-[#9c4f46]/25 bg-white px-3 text-sm font-semibold text-[#2b2220] sm:w-auto ${uploadingMusic ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-[#fff5ef]"}`}
+              className={`inline-flex h-[42px] w-full items-center justify-center rounded-xl border border-ultramarine/25 bg-white px-3 text-sm font-semibold text-tape sm:w-auto ${uploadingMusic ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-label"}`}
             >
               <input
                 type="file"
@@ -138,10 +129,10 @@ export default function SetupBasicSection({
               onChange={(event) => onVoiceNoteUrlChange(event.target.value)}
               maxLength={setupFieldLimits.voiceNoteUrl}
               placeholder={t("setup.placeholder.voiceNoteUrl")}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             />
             <label
-              className={`inline-flex h-[42px] w-full items-center justify-center rounded-xl border border-[#9c4f46]/25 bg-white px-3 text-sm font-semibold text-[#2b2220] sm:w-auto ${uploadingVoice ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-[#fff5ef]"}`}
+              className={`inline-flex h-[42px] w-full items-center justify-center rounded-xl border border-ultramarine/25 bg-white px-3 text-sm font-semibold text-tape sm:w-auto ${uploadingVoice ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-label"}`}
             >
               <input
                 type="file"

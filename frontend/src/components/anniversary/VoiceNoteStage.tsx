@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import SyntheticMediaPlaceholder from "./SyntheticMediaPlaceholder";
 import { setJourneyMusicSuppressed } from "../../utils/publicJourneyAudio";
 
 type TranslateFn = (key: string, vars?: Record<string, string | number>) => string;
@@ -24,65 +25,74 @@ function extractYoutubeVideoId(value: string): string | null {
     /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
     /youtube\.com\/.*[?&]v=([a-zA-Z0-9_-]{11})/,
   ];
-
   for (const pattern of patterns) {
     const match = raw.match(pattern);
     if (match?.[1]) return match[1];
   }
-
   return null;
 }
 
 function resolveVoiceSource(value?: string): VoiceSource {
   const url = (value || "").trim();
   if (!url) return { kind: "none" };
-
   const youtubeId = extractYoutubeVideoId(url);
-  if (youtubeId) {
-    return {
-      kind: "youtube",
-      url,
-      embedUrl: `https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`,
-    };
-  }
-
-  return { kind: "audio", url };
+  return youtubeId
+    ? { kind: "youtube", url, embedUrl: `https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1` }
+    : { kind: "audio", url };
 }
 
 export default function VoiceNoteStage({ t, url }: VoiceNoteStageProps) {
   const source = useMemo(() => resolveVoiceSource(url), [url]);
 
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-[#9c4f46]/20 bg-white/80 p-4 text-center">
-      <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]">{t("showcase.game.voiceTitle")}</p>
-      <p className="mt-2 text-sm text-[#2b2220]/75">{t("showcase.game.voiceSubtitle")}</p>
+    <div className="voice-stage">
+      <div className="voice-side-art" aria-hidden="true">
+        <svg viewBox="0 0 320 180" focusable="false">
+          <rect x="35" y="28" width="250" height="124" rx="12" fill="#303743" stroke="#a6afbc" strokeWidth="3" />
+          <rect x="66" y="49" width="188" height="62" rx="8" fill="#11141d" />
+          <circle cx="112" cy="80" r="22" fill="#454d5c" stroke="#f3f7fc" strokeWidth="2" />
+          <circle cx="208" cy="80" r="22" fill="#454d5c" stroke="#f3f7fc" strokeWidth="2" />
+          <circle cx="112" cy="80" r="7" fill="#f14f40" />
+          <circle cx="208" cy="80" r="7" fill="#f14f40" />
+          <path d="M82 128h156" stroke="#d1d8e2" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      </div>
 
       {source.kind === "audio" ? (
-        <audio controls preload="metadata" src={source.url} className="mt-4 w-full" onPlay={() => setJourneyMusicSuppressed(true)} />
+        <audio
+          controls
+          preload="metadata"
+          src={source.url}
+          aria-label={t("showcase.game.voiceTitle")}
+          className="voice-audio"
+          onPlay={() => setJourneyMusicSuppressed(true)}
+        />
       ) : null}
 
       {source.kind === "youtube" ? (
-        <div className="mt-4 overflow-hidden rounded-xl border border-[#9c4f46]/20 bg-black">
+        <div className="chapter-media-frame w-full">
           <iframe
             src={source.embedUrl}
-            title="Voice note"
+            title={t("showcase.game.voiceTitle")}
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
-            className="h-56 w-full sm:h-72"
+            className="voice-embed"
           />
         </div>
       ) : null}
 
-      {source.kind === "none" ? <p className="mt-4 text-sm text-[#2b2220]/70">{t("showcase.game.voiceUnavailable")}</p> : null}
+      {source.kind === "none" ? (
+        <SyntheticMediaPlaceholder
+          t={t}
+          kind="voice"
+          title={t("showcase.game.voiceUnavailable")}
+          description={t("showcase.game.voicePlaceholderDescription")}
+        />
+      ) : null}
 
       {source.kind !== "none" ? (
-        <a
-          href={source.url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 inline-flex rounded-full border border-[#9c4f46]/30 bg-white px-4 py-1.5 text-sm font-semibold text-[#2b2220]"
-        >
+        <a href={source.url} target="_blank" rel="noreferrer" className="tape-button">
           {t("showcase.game.voiceOpenSource")}
         </a>
       ) : null}

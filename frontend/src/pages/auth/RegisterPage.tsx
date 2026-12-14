@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../../components/common/AuthCard";
 import GoogleIdentityButton from "../../components/common/GoogleIdentityButton";
@@ -34,7 +34,16 @@ export default function RegisterPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const [error, setError] = useState("");
+  const slugDialogRef = useRef<HTMLDialogElement>(null);
   const defaultPublicPath = `/${normalizeTenantSlug(import.meta.env.VITE_DEFAULT_PUBLIC_TENANT || "default") || "default"}`;
+
+  useEffect(() => {
+    if (!slugModalOpen) return;
+    const dialog = slugDialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [slugModalOpen]);
 
   async function submitEmailRegister(slugInput: string) {
     setLoading(true);
@@ -152,33 +161,27 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br from-[#fff9f3] via-[#ffece1] to-[#f5d4c8] px-5 py-10 text-[#2b2220]">
-      <div className="grid flex-1 place-items-center">
+    <main className="auth-page auth-form-page flex min-h-screen flex-col px-5 py-8">
+      <div className="auth-content">
         <AuthCard title={t("register.title")} subtitle={t("register.subtitle")}>
           <form onSubmit={onSubmit} className="space-y-3">
-            <input className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm" placeholder={t("common.name")} value={name} onChange={(e) => setName(e.target.value)} required />
-            <input className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm" placeholder={t("common.email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            <input className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm" placeholder={t("common.phone")} value={phone} onChange={(e) => setPhone(e.target.value)} required />
-            <PasswordInput className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm" placeholder={t("common.password")} value={password} onChange={(e) => setPassword(e.target.value)} required />
-            <PasswordInput
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm"
-              placeholder={t("common.confirmPassword")}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+            <label className="auth-field"><span>{t("common.name")}</span><input className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm" value={name} onChange={(e) => setName(e.target.value)} required /></label>
+            <label className="auth-field"><span>{t("common.email")}</span><input className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+            <label className="auth-field"><span>{t("common.phone")}</span><input className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm" value={phone} onChange={(e) => setPhone(e.target.value)} required /></label>
+            <label className="auth-field"><span>{t("common.password")}</span><PasswordInput className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+            <label className="auth-field"><span>{t("common.confirmPassword")}</span><PasswordInput className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /></label>
 
             <PasswordValidationHint password={password} confirmPassword={confirmPassword} showMatchHint />
 
-            {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+            {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
-            <button type="submit" disabled={loading} className="w-full rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white">
+            <button type="submit" disabled={loading} className="w-full rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white">
               {loading ? t("register.submitting") : t("register.submit")}
             </button>
 
             <div className="relative py-1">
-              <div className="h-px w-full bg-[#9c4f46]/20" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff7f1] px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6f332f]/70">
+              <div className="h-px w-full bg-coral/20" />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-label px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ultramarine-deep/70">
                 {t("common.or")}
               </span>
             </div>
@@ -192,13 +195,13 @@ export default function RegisterPage() {
               onError={(message) => setGoogleError(message)}
             />
 
-            {googleError ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
+            {googleError ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{googleError}</p> : null}
 
-            <p className="text-sm text-[#2b2220]/70">
-              {t("register.already")} <Link to="/app/login" className="font-semibold text-[#6f332f]">{t("login.submit")}</Link>
+            <p className="text-sm text-tape/70">
+              {t("register.already")} <Link to="/app/login" className="font-semibold text-ultramarine-deep">{t("login.submit")}</Link>
             </p>
-            <p className="text-sm text-[#2b2220]/70">
-              {t("register.seePublic")} <Link to={defaultPublicPath} className="font-semibold text-[#6f332f]">{t("register.openPublic")}</Link>
+            <p className="text-sm text-tape/70">
+              {t("register.seePublic")} <Link to={defaultPublicPath} className="font-semibold text-ultramarine-deep">{t("register.openPublic")}</Link>
             </p>
           </form>
         </AuthCard>
@@ -208,11 +211,9 @@ export default function RegisterPage() {
       </div>
 
       {slugModalOpen ? (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#2b2220]/55 px-4 py-6">
-          <div className="w-full max-w-md rounded-2xl border border-[#9c4f46]/20 bg-[#fff9f3] p-4 shadow-[0_18px_40px_rgba(43,34,32,0.24)] sm:p-5">
-            <p className="text-xs uppercase tracking-[0.14em] text-[#6f332f]/80">{slugModalMode === "google" ? t("login.google") : t("register.title")}</p>
-            <h3 className="mt-1 font-display text-4xl leading-[0.95]">{t("register.slugModalTitle")}</h3>
-            <p className="mt-2 text-sm text-[#2b2220]/75">{t("register.slugModalSubtitle")}</p>
+        <dialog ref={slugDialogRef} aria-labelledby="register-slug-title" className="auth-dialog" onCancel={(event) => { event.preventDefault(); closeSlugModal(); }}>
+            <h2 id="register-slug-title" className="auth-title">{t("register.slugModalTitle")}</h2>
+            <p className="mt-2 text-sm text-tape/75">{t("register.slugModalSubtitle")}</p>
 
             <div className="mt-3 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs text-amber-900">
               <p>{t("login.googleSlugRuleOnce")}</p>
@@ -225,22 +226,23 @@ export default function RegisterPage() {
                 type="text"
                 value={tenantSlug}
                 onChange={(event) => setTenantSlug(normalizeTenantSlugInput(event.target.value))}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 placeholder={t("register.tenantSlugPlaceholder")}
                 minLength={3}
                 maxLength={100}
+                autoFocus
                 required
               />
             </label>
 
-            {slugModalError ? <p className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{slugModalError}</p> : null}
+            {slugModalError ? <p role="alert" aria-live="assertive" className="mt-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{slugModalError}</p> : null}
 
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={closeSlugModal}
                 disabled={loading || googleLoading}
-                className="rounded-full border border-[#9c4f46]/25 bg-white px-4 py-2 text-sm font-semibold text-[#6f332f] disabled:opacity-70"
+                className="rounded-full border border-ultramarine/25 bg-white px-4 py-2 text-sm font-semibold text-ultramarine-deep disabled:opacity-70"
               >
                 {t("login.googleCancel")}
               </button>
@@ -250,13 +252,12 @@ export default function RegisterPage() {
                   void onSubmitSlugModal();
                 }}
                 disabled={loading || googleLoading || normalizeTenantSlug(tenantSlug).length < 3}
-                className="rounded-full bg-[#9c4f46] px-5 py-2 text-sm font-semibold text-white disabled:opacity-70"
+                className="rounded-full bg-coral px-5 py-2 text-sm font-semibold text-white disabled:opacity-70"
               >
                 {loading || googleLoading ? t("register.submitting") : slugModalMode === "google" ? t("login.googleContinue") : t("register.slugSubmit")}
               </button>
             </div>
-          </div>
-        </div>
+        </dialog>
       ) : null}
     </main>
   );

@@ -1,8 +1,11 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { JourneyPhoto, JourneyVideo } from "../../data/romanceJourney";
 import MemoryUnlockStage, { type UnlockMemoryCard } from "./MemoryUnlockStage";
 import SurpriseEnvelope from "./SurpriseEnvelope";
+import SyntheticMediaPlaceholder from "./SyntheticMediaPlaceholder";
 import VoiceNoteStage from "./VoiceNoteStage";
+import { journeyTrackSides } from "./JourneyTracklist";
+import { isJourneyTrackVisited } from "./journeyTrackHistory";
 
 type TranslateFn = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -12,6 +15,7 @@ export type JourneyDirection = "next" | "prev";
 type JourneyChapterProps = {
   t: TranslateFn;
   stage: JourneyStage;
+  tenantSlug: string;
   direction: JourneyDirection;
   photos: JourneyPhoto[];
   photoIndex: number;
@@ -43,6 +47,7 @@ type JourneyChapterProps = {
 export default function JourneyChapter({
   t,
   stage,
+  tenantSlug,
   direction,
   photos,
   photoIndex,
@@ -85,6 +90,23 @@ export default function JourneyChapter({
     return t("showcase.game.chapterSubtitleVideos");
   }, [stage, t]);
   const canShowPrevious = canGoPrevious || stage === "surprise";
+  const safePhotoIndex = Math.min(photoIndex, Math.max(0, photos.length - 1));
+  const safeVideoIndex = Math.min(videoIndex, Math.max(0, videos.length - 1));
+  const [failedPhotoUrls, setFailedPhotoUrls] = useState<Set<string>>(() => new Set());
+  const [photoReveal, setPhotoReveal] = useState({ photoId: "", animate: false, loadedBeforePaint: false });
+  const photoRef = useRef<HTMLImageElement>(null);
+  const activePhoto = photos[safePhotoIndex];
+  const tracks = journeyTrackSides.flatMap(({ tracks: sideTracks }) => sideTracks);
+  const currentTrackNumber = tracks.findIndex(({ id }) => id === stage) + 1;
+
+  useLayoutEffect(() => {
+    const image = photoRef.current;
+    if (stage === "photos" && activePhoto && image?.complete && image.naturalWidth > 0) {
+      setPhotoReveal({ photoId: activePhoto.id, animate: false, loadedBeforePaint: true });
+    } else {
+      setPhotoReveal({ photoId: "", animate: false, loadedBeforePaint: false });
+    }
+  }, [activePhoto?.id, stage]);
   const handlePrevious = () => {
     if (canGoPrevious) {
       onPreviousStage();
@@ -94,99 +116,174 @@ export default function JourneyChapter({
   };
 
   return (
-    <article className="animate-[stepEnter_420ms_cubic-bezier(0.16,1,0.3,1)] rounded-2xl border border-[#9c4f46]/20 bg-[linear-gradient(150deg,rgba(255,255,255,0.92),rgba(244,208,196,0.55))] p-4 sm:p-5">
-      <p className="text-[10px] uppercase tracking-[0.14em] text-[#6f332f]/80">{chapterTitle}</p>
-      <h3 className="mt-1 font-display text-3xl sm:text-4xl">{t("showcase.game.journeyTitle")}</h3>
-      <p className="mt-1 text-sm text-[#2b2220]/75">{chapterSubtitle}</p>
+    <article className="chapter-card">
+      <h1 className="chapter-heading">{chapterTitle}</h1>
+      <p className="chapter-copy">{chapterSubtitle}</p>
 
-      <div
-        key={`${stage}-${direction}`}
-        className={`mt-4 ${direction === "next" ? "animate-[stageSlideInNext_420ms_cubic-bezier(0.16,1,0.3,1)]" : "animate-[stageSlideInPrev_420ms_cubic-bezier(0.16,1,0.3,1)]"}`}
-      >
+      <div className="chapter-tape-head">
+        <svg className="chapter-tape-reels" viewBox="0 0 160 48" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="158" height="46" rx="5" fill="#11141d" stroke="#77808d" strokeWidth="2" />
+          <path d="M35 24h90" stroke="#8b4b35" strokeWidth="4" strokeLinecap="round" />
+          {[35, 125].map((x) => (
+            <g key={x} transform={`translate(${x} 24)`}>
+              <circle r="15" fill="#343b47" stroke="#d9e2ff" strokeWidth="2" />
+              <g className="cassette-reel-spin">
+                <circle r="9" fill="#515b6b" stroke="#f3f7fc" strokeWidth="1.5" />
+                <path d="M0-7v4m0 6v4m7-7H3m-6 0h-4m2-5 3 3m4 4 3 3m0-10-3 3m-4 4-3 3" stroke="#f3f7fc" strokeWidth="1.5" strokeLinecap="round" />
+                <circle r="2.5" fill="#f14f40" />
+              </g>
+            </g>
+          ))}
+        </svg>
+        <span className="chapter-track-counter">
+          {t("showcase.game.trackPosition", { current: currentTrackNumber, total: tracks.length })}
+        </span>
+      </div>
+
+      <div className="chapter-track-groups" role="group" aria-label={t("public.tracklistHeading")}>
+        {journeyTrackSides.map(({ titleKey, tracks: sideTracks }, sideIndex) => (
+          <div className="chapter-track-side" key={titleKey}>
+            <span className="chapter-track-side-title">{t(titleKey)}</span>
+            <ol>
+              {sideTracks.map(({ id, key }, index) => {
+                const visited = id === stage || isJourneyTrackVisited(id, tenantSlug);
+                return (
+                  <li className="chapter-track-row" key={id} aria-current={id === stage ? "step" : undefined}>
+                    <span className="chapter-track-number">{String(sideIndex * 3 + index + 1).padStart(2, "0")}</span>
+                    <span className="chapter-track-name">{t(key)}</span>
+                    <span className="chapter-track-mark" aria-hidden="true">
+                      {visited ? <svg viewBox="0 0 24 24"><path d="m4 13 4.2 4L20 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
+                    </span>
+                    <span className="sr-only">{t(visited ? "public.trackVisited" : "public.trackNotVisited")}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        ))}
+      </div>
+
+      <div key={`${stage}-${direction}`} className={`chapter-stage ${direction === "next" ? "chapter-change-next" : "chapter-change-prev"}`}>
         {stage === "photos" ? (
-          <div className="mx-auto w-full max-w-3xl">
-            <div className="overflow-hidden rounded-2xl border border-[#9c4f46]/20 bg-white">
-              <img
-                src={photos[photoIndex].image_url}
-                alt={photos[photoIndex].title}
-                loading="lazy"
-                decoding="async"
-                className="h-56 w-full object-cover sm:h-72 md:h-[24rem]"
-              />
+          photos.length > 0 ? (
+            <div>
+              {failedPhotoUrls.has(photos[safePhotoIndex].image_url) ? (
+                <SyntheticMediaPlaceholder
+                  t={t}
+                  kind="photo"
+                  title={t("showcase.game.photoFailedTitle")}
+                  description={t("showcase.game.photoFailedDescription")}
+                />
+              ) : (
+                <div className="chapter-media-frame">
+                  <img
+                    key={activePhoto.id}
+                    ref={photoRef}
+                    src={activePhoto.image_url}
+                    alt={activePhoto.title}
+                    loading="lazy"
+                    decoding="async"
+                    className={`chapter-photo${photoReveal.photoId === activePhoto.id && photoReveal.animate ? " photo-develop" : ""}`}
+                    onLoad={() => setPhotoReveal((current) => current.loadedBeforePaint && current.photoId === activePhoto.id
+                      ? current
+                      : { photoId: activePhoto.id, animate: true, loadedBeforePaint: false })}
+                    onError={() => setFailedPhotoUrls((failed) => new Set(failed).add(activePhoto.image_url))}
+                  />
+                </div>
+              )}
+              <h2 className="photo-title">{photos[safePhotoIndex].title}</h2>
+              <p className="photo-caption">{photos[safePhotoIndex].caption || t("showcase.game.photoCaptionDefault")}</p>
+              <div className="photo-strip">
+                {photos.length > 1 ? (
+                  <div className="photo-thumbnails">
+                    {photos.map((photo, index) => (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => onSelectPhoto(index)}
+                        aria-label={photo.title}
+                        aria-current={safePhotoIndex === index}
+                        className="photo-thumbnail"
+                      >
+                        {failedPhotoUrls.has(photo.image_url) ? (
+                          <span className="photo-thumbnail-fallback" aria-hidden="true">
+                            <svg viewBox="0 0 320 180" focusable="false">
+                              <rect width="320" height="180" fill="#1734c3" />
+                              <circle cx="220" cy="62" r="18" fill="#f14f40" />
+                              <path d="m0 130 62-56 38 34 28-22 42 44H0Z" fill="#83b8da" />
+                              <path d="m78 130 38-34 22 20 15-12 26 26H78Z" fill="#f14f40" />
+                            </svg>
+                          </span>
+                        ) : (
+                          <img
+                            src={photo.image_url}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            onError={() => setFailedPhotoUrls((failed) => new Set(failed).add(photo.image_url))}
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="photo-pager">
+                  <span className="photo-pager-count" aria-live="polite" aria-atomic="true">
+                    {t("showcase.game.photoPosition", { current: safePhotoIndex + 1, total: photos.length })}
+                  </span>
+                  <div className="photo-controls">
+                    <button type="button" onClick={onPreviousPhoto} aria-label={t("showcase.game.previousPhoto")} className="tape-button photo-arrow">
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.8 4.6 7.4 10l5.4 5.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </button>
+                    <button type="button" onClick={onNextPhoto} aria-label={t("showcase.game.nextPhoto")} className="tape-button photo-arrow">
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.2 4.6 5.4 5.4-5.4 5.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
+          ) : (
+            <SyntheticMediaPlaceholder
+              t={t}
+              kind="photo"
+              title={t("showcase.game.photosUnavailable")}
+              description={t("showcase.game.photoPlaceholderDescription")}
+            />
+          )
+        ) : null}
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={onPreviousPhoto}
-                aria-label={t("showcase.game.previousPhoto")}
-                title={t("showcase.game.previousPhoto")}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#9c4f46]/30 bg-white text-[#2b2220] transition hover:-translate-y-0.5"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4">
-                  <path d="M12.8 4.6 7.4 10l5.4 5.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={onNextPhoto}
-                aria-label={t("showcase.game.nextPhoto")}
-                title={t("showcase.game.nextPhoto")}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#9c4f46]/30 bg-white text-[#2b2220] transition hover:-translate-y-0.5"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="h-4 w-4">
-                  <path d="M7.2 4.6 12.6 10l-5.4 5.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </div>
-
-            <p className="mt-3 text-center font-display text-3xl">{photos[photoIndex].title}</p>
-            <p className="text-center text-sm text-[#2b2220]/75">{photos[photoIndex].caption || t("showcase.game.photoCaptionDefault")}</p>
-
-            <div className="mt-3 flex justify-center">
-              <div className="grid w-fit grid-cols-3 gap-2 sm:grid-cols-4">
-                {photos.map((photo, index) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => onSelectPhoto(index)}
-                    className={`overflow-hidden rounded-xl border ${photoIndex === index ? "border-[#9c4f46] ring-2 ring-[#9c4f46]/25" : "border-[#9c4f46]/20"}`}
-                  >
-                    <img src={photo.image_url} alt={photo.title} loading="lazy" decoding="async" className="h-16 w-20 object-cover sm:h-20 sm:w-24" />
+        {stage === "videos" ? (
+          hasVideos ? (
+            <div className="video-layout">
+              <div className="chapter-media-frame">
+                <video
+                  key={videos[safeVideoIndex].id}
+                  src={videos[safeVideoIndex].video_url}
+                  poster={videos[safeVideoIndex].poster_url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={videos[safeVideoIndex].title}
+                  className="chapter-photo"
+                />
+              </div>
+              <div className="video-list">
+                {videos.map((video, index) => (
+                  <button key={video.id} type="button" aria-pressed={safeVideoIndex === index} onClick={() => onSelectVideo(index)}>
+                    <strong>{video.title}</strong>
+                    <span>{video.description || t("showcase.game.videoDescriptionDefault")}</span>
                   </button>
                 ))}
               </div>
             </div>
-          </div>
-        ) : null}
-
-        {stage === "videos" && hasVideos ? (
-          <div className="grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="overflow-hidden rounded-2xl border border-[#9c4f46]/20 bg-black/90">
-              <video
-                key={videos[videoIndex].id}
-                src={videos[videoIndex].video_url}
-                poster={videos[videoIndex].poster_url}
-                controls
-                playsInline
-                preload="metadata"
-                className="h-56 w-full object-cover sm:h-72 md:h-[24rem]"
-              />
-            </div>
-            <div className="space-y-2">
-              {videos.map((video, index) => (
-                <button
-                  key={video.id}
-                  type="button"
-                  onClick={() => onSelectVideo(index)}
-                  className={`w-full rounded-xl border p-3 text-left ${videoIndex === index ? "border-[#9c4f46] bg-white" : "border-[#9c4f46]/20 bg-white/70"}`}
-                >
-                  <p className="font-semibold text-[#2b2220]">{video.title}</p>
-                  <p className="text-xs text-[#2b2220]/70">{video.description || t("showcase.game.videoDescriptionDefault")}</p>
-                </button>
-              ))}
-            </div>
-          </div>
+          ) : (
+            <SyntheticMediaPlaceholder
+              t={t}
+              kind="video"
+              title={t("showcase.game.videosUnavailable")}
+              description={t("showcase.game.videoPlaceholderDescription")}
+            />
+          )
         ) : null}
 
         {stage === "surprise" ? (
@@ -194,7 +291,6 @@ export default function JourneyChapter({
             ctaLabel={t("showcase.game.openAnother")}
             isOpen={isEnvelopeOpen}
             note={surpriseLine}
-            noteLabel={t("showcase.game.noteLabel")}
             onNext={onOpenAnotherMessage}
           />
         ) : null}
@@ -213,35 +309,18 @@ export default function JourneyChapter({
         ) : null}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="chapter-transport">
         {canShowPrevious ? (
-          <button
-            type="button"
-            onClick={handlePrevious}
-            className="rounded-full border border-[#9c4f46]/30 bg-white px-4 py-2 text-sm font-semibold text-[#2b2220] sm:px-5"
-          >
-            {t("showcase.game.previous")}
+          <button type="button" onClick={handlePrevious} className="tape-button">
+            {t("showcase.game.previousTrack")}
           </button>
-        ) : (
-          <span />
-        )}
+        ) : <span />}
 
         {isLast ? (
-          <button
-            type="button"
-            onClick={onFinish}
-            className="rounded-full bg-[#9c4f46] px-5 py-2 text-sm font-semibold text-white sm:px-6"
-          >
-            {t("showcase.game.finish")}
-          </button>
+          <button type="button" onClick={onFinish} className="tape-button tape-button-primary">{t("showcase.game.finish")}</button>
         ) : (
-          <button
-            type="button"
-            onClick={onNextStage}
-            disabled={!canGoNext}
-            className="rounded-full bg-[#9c4f46] px-5 py-2 text-sm font-semibold text-white sm:px-6 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {t("showcase.game.next")}
+          <button type="button" onClick={onNextStage} disabled={!canGoNext} className="tape-button tape-button-primary">
+            {t("showcase.game.nextTrack")}
           </button>
         )}
       </div>

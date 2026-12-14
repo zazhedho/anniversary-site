@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../../contexts/LocaleContext";
 
 type GoogleIdentityButtonProps = {
   label: string;
@@ -25,6 +26,7 @@ type GoogleAccountsID = {
       shape?: "rectangular" | "pill" | "circle" | "square";
       size?: "large" | "medium" | "small";
       width?: number;
+      locale?: string;
       logo_alignment?: "left" | "center";
     }
   ) => void;
@@ -74,9 +76,11 @@ function ensureGoogleScript(): Promise<void> {
 }
 
 export default function GoogleIdentityButton({ label, onCredential, disabled = false, onError }: GoogleIdentityButtonProps) {
+  const { t, language } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onCredentialRef = useRef(onCredential);
   const onErrorRef = useRef(onError);
+  const tRef = useRef(t);
   const [available, setAvailable] = useState(false);
   const clientId = String(import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
 
@@ -89,20 +93,24 @@ export default function GoogleIdentityButton({ label, onCredential, disabled = f
   }, [onError]);
 
   useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
+  useEffect(() => {
     let cancelled = false;
 
     async function init() {
       if (!clientId) {
         setAvailable(false);
-        onErrorRef.current?.("Google login is not configured on frontend");
+        onErrorRef.current?.(tRef.current("google.error.notConfigured"));
         return;
       }
 
       try {
         await ensureGoogleScript();
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          onErrorRef.current?.(err instanceof Error ? err.message : "Failed to load Google Identity");
+          onErrorRef.current?.(tRef.current("google.error.load"));
           setAvailable(false);
         }
         return;
@@ -112,7 +120,7 @@ export default function GoogleIdentityButton({ label, onCredential, disabled = f
       const api = window.google?.accounts?.id;
       if (!api || !containerRef.current) {
         setAvailable(false);
-        onErrorRef.current?.("Google Identity API is unavailable");
+        onErrorRef.current?.(tRef.current("google.error.unavailable"));
         return;
       }
 
@@ -121,21 +129,11 @@ export default function GoogleIdentityButton({ label, onCredential, disabled = f
         callback: (response) => {
           const token = (response.credential || "").trim();
           if (!token) {
-            onErrorRef.current?.("Google credential is unavailable");
+            onErrorRef.current?.(tRef.current("google.error.credential"));
             return;
           }
           void onCredentialRef.current(token);
         },
-      });
-
-      containerRef.current.innerHTML = "";
-      api.renderButton(containerRef.current, {
-        type: "standard",
-        theme: "outline",
-        text: "continue_with",
-        shape: "pill",
-        size: "large",
-        logo_alignment: "left",
       });
       setAvailable(true);
     }
@@ -146,14 +144,33 @@ export default function GoogleIdentityButton({ label, onCredential, disabled = f
     };
   }, [clientId]);
 
+  useEffect(() => {
+    const api = window.google?.accounts?.id;
+    const container = containerRef.current;
+    if (!available || !api || !container) return;
+
+    container.innerHTML = "";
+    api.renderButton(container, {
+      type: "standard",
+      theme: "outline",
+      text: "continue_with",
+      shape: "rectangular",
+      size: "large",
+      width: Math.min(container.clientWidth, 400),
+      locale: language,
+      logo_alignment: "left",
+    });
+  }, [available, language]);
+
   return (
     <div className="space-y-2">
-      <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#6f332f]/75">{label}</p>
       <div className="relative h-[44px]">
         <div
           ref={containerRef}
+          role="group"
+          aria-label={label}
           aria-disabled={!available || disabled}
-          className={`google-identity-button mx-auto flex h-full w-full max-w-[320px] items-center justify-center overflow-hidden ${
+          className={`google-identity-button h-full w-full overflow-hidden ${
             !available || disabled ? "pointer-events-none" : ""
           }`}
         />

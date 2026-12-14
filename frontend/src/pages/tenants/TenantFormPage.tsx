@@ -136,14 +136,13 @@ export default function TenantFormPage() {
 
   return (
     <section className="space-y-4">
-      <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
-        <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("tenantForm.tag")}</p>
+      <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
         <h1 className="mt-2 font-display text-4xl leading-none">{title}</h1>
-        <p className="mt-2 text-sm text-[#2b2220]/70">{t("tenantForm.subtitle")}</p>
+        <p className="mt-2 text-sm text-tape/70">{t("tenantForm.subtitle")}</p>
       </article>
 
-      <form onSubmit={onSubmit} className="max-w-3xl space-y-3 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
-        {fetching ? <p className="text-sm text-[#2b2220]/70">{t("tenantForm.loading")}</p> : null}
+      <form onSubmit={onSubmit} className="max-w-3xl space-y-3 rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
+        {fetching ? <p role="status" aria-live="polite" className="text-sm text-tape/70">{t("tenantForm.loading")}</p> : null}
         {!canSubmit ? <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">{t("tenantForm.noPermission")}</p> : null}
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -153,14 +152,14 @@ export default function TenantFormPage() {
               type="text"
               value={slug}
               onChange={(event) => setSlug(normalizeTenantSlugInput(event.target.value))}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               placeholder={t("tenantForm.slugPlaceholder")}
               required
               minLength={3}
               maxLength={100}
               disabled={!canSubmit || !canEditSlug}
             />
-            {isEdit && !canEditSlug ? <p className="mt-1 text-xs text-[#2b2220]/60">{t("tenantForm.slugLockedHint")}</p> : null}
+            {isEdit && !canEditSlug ? <p className="mt-1 text-xs text-tape/60">{t("tenantForm.slugLockedHint")}</p> : null}
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-semibold">{t("tenantForm.name")}</span>
@@ -168,7 +167,7 @@ export default function TenantFormPage() {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               placeholder={t("tenantForm.namePlaceholder")}
               required
               minLength={3}
@@ -183,7 +182,7 @@ export default function TenantFormPage() {
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value === "suspended" ? "suspended" : "active")}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             disabled={!canSubmit}
           >
             <option value="active">{t("tenantForm.statusActive")}</option>
@@ -191,28 +190,28 @@ export default function TenantFormPage() {
           </select>
         </label>
 
-        {message ? <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {message ? <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
         <div className="flex items-center gap-2">
           <button
             type="submit"
             disabled={loading || fetching || !canSubmit}
-            className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+            className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
           >
             {loading ? t("tenantForm.saving") : t("tenantForm.save")}
           </button>
-          <Link to="/app/tenants" className="rounded-xl border border-[#9c4f46]/30 bg-white px-4 py-2.5 text-sm font-semibold">
+          <Link to="/app/tenants" className="rounded-xl border border-ultramarine/30 bg-white px-4 py-2.5 text-sm font-semibold">
             {t("tenantForm.backToList")}
           </Link>
         </div>
       </form>
 
       {isEdit ? (
-        <article className="space-y-3 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
+        <article className="space-y-3 rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
           <div>
-            <h2 className="text-lg font-semibold text-[#2b2220]">{t("tenantForm.membersTitle")}</h2>
-            <p className="text-sm text-[#2b2220]/70">{t("tenantForm.membersSubtitle")}</p>
+            <h2 className="text-lg font-semibold text-tape">{t("tenantForm.membersTitle")}</h2>
+            <p className="text-sm text-tape/70">{t("tenantForm.membersSubtitle")}</p>
           </div>
 
           <div className="grid gap-3 md:grid-cols-[1fr_180px_auto] md:items-end">
@@ -222,7 +221,7 @@ export default function TenantFormPage() {
                 type="text"
                 value={memberUserID}
                 onChange={(event) => setMemberUserID(event.target.value)}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 placeholder={t("tenantForm.memberUserIdPlaceholder")}
                 disabled={!canUpdateTenant}
               />
@@ -233,7 +232,7 @@ export default function TenantFormPage() {
               <select
                 value={memberType}
                 onChange={(event) => setMemberType(event.target.value === "owner" ? "owner" : "member")}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 disabled={!canUpdateTenant}
               >
                 <option value="member">{t("tenantForm.memberTypeMember")}</option>
@@ -245,19 +244,19 @@ export default function TenantFormPage() {
               type="button"
               onClick={onAddMember}
               disabled={!canUpdateTenant || savingMember}
-              className="rounded-xl bg-[#9c4f46] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               {savingMember ? t("tenantForm.memberSaving") : t("tenantForm.memberAdd")}
             </button>
           </div>
 
           {members.length === 0 ? (
-            <p className="text-sm text-[#2b2220]/70">{t("tenantForm.membersEmpty")}</p>
+            <p className="text-sm text-tape/70">{t("tenantForm.membersEmpty")}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#9c4f46]/15 text-[#6f332f]">
+                  <tr className="border-b border-ultramarine/15 text-ultramarine-deep">
                     <th className="px-2 py-2 font-semibold">{t("tenantForm.memberName")}</th>
                     <th className="px-2 py-2 font-semibold">{t("tenantForm.memberEmail")}</th>
                     <th className="px-2 py-2 font-semibold">{t("tenantForm.memberUserId")}</th>
@@ -266,7 +265,7 @@ export default function TenantFormPage() {
                 </thead>
                 <tbody>
                   {members.map((member) => (
-                    <tr key={member.id} className="border-b border-[#9c4f46]/10">
+                    <tr key={member.id} className="border-b border-ultramarine/10">
                       <td className="px-2 py-2">{member.user_name || "-"}</td>
                       <td className="px-2 py-2">{member.user_email || "-"}</td>
                       <td className="px-2 py-2">{member.user_id}</td>

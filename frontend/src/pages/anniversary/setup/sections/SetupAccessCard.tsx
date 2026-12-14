@@ -38,17 +38,12 @@ export default function SetupAccessCard({
   );
 
   return (
-    <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4">
-      <div className="mb-3">
-        <h2 className="text-sm font-semibold">{t("setup.sectionAccess")}</h2>
-        <p className="text-xs text-[#2b2220]/70">{t("setup.accessHint")}</p>
-      </div>
-      <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
-        <label className="block">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="block text-sm font-semibold">{t("setup.tenantSlugLabel")}</span>
+    <section className="setup-access-controls" aria-label={t("setup.sectionAccess")}>
+        <label className="setup-access-tenant">
+          <span className="setup-access-field-label">
+            <span>{t("setup.tenantSlugLabel")}</span>
             <FieldCounter value={tenantSlug} max={setupFieldLimits.tenantSlug} />
-          </div>
+          </span>
           <div className="relative">
             <input
               type="text"
@@ -60,13 +55,13 @@ export default function SetupAccessCard({
                 setIsOpen(true);
               }}
               maxLength={setupFieldLimits.tenantSlug}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               placeholder={t("setup.tenantSlugPlaceholder")}
             />
             {isOpen ? (
-              <div className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-[#9c4f46]/20 bg-white p-1 shadow-lg">
+              <div className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-ultramarine/20 bg-white p-1 shadow-lg">
                 {filteredOptions.length === 0 ? (
-                  <p className="px-2 py-2 text-xs text-[#2b2220]/60">No tenant found</p>
+                  <p className="px-2 py-2 text-xs text-tape/60">{t("setup.noTenantFound")}</p>
                 ) : (
                   filteredOptions.map((tenant) => (
                     <button
@@ -78,11 +73,11 @@ export default function SetupAccessCard({
                         setIsOpen(false);
                       }}
                       className={`block w-full rounded-lg px-2 py-2 text-left text-sm transition ${
-                        tenant.slug === tenantSlug ? "bg-[#fff0e6] text-[#6f332f]" : "hover:bg-[#fff6f0]"
+                        tenant.slug === tenantSlug ? "bg-label text-ultramarine-deep" : "hover:bg-label"
                       }`}
                     >
                       <p className="font-semibold">{tenant.name}</p>
-                      <p className="text-xs text-[#2b2220]/60">{tenant.slug}</p>
+                      <p className="text-xs text-tape/60">{tenant.slug}</p>
                     </button>
                   ))
                 )}
@@ -94,12 +89,11 @@ export default function SetupAccessCard({
           type="button"
           onClick={onLoadConfig}
           disabled={fetching}
-          className="h-[42px] w-full self-end rounded-xl bg-[#9c4f46] px-4 text-sm font-semibold text-white disabled:opacity-60 md:w-auto"
+          className="setup-load-button h-[42px] w-full self-end rounded-xl border border-ultramarine/25 bg-white px-4 text-sm font-semibold text-tape disabled:opacity-60"
         >
           {fetching ? t("setup.loading") : t("setup.loadConfig")}
         </button>
-        {selectedTenantName ? <p className="text-xs text-[#2b2220]/65 md:col-span-2">{selectedTenantName}</p> : null}
-      </div>
-    </article>
+        {selectedTenantName ? <p className="setup-tenant-name">{selectedTenantName}</p> : null}
+    </section>
   );
 }

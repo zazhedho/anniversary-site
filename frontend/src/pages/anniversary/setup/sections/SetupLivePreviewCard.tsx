@@ -10,7 +10,6 @@ type SetupLivePreviewCardProps = {
   tenantSlug: string;
   previewLanguage: EditLanguage;
   onChangePreviewLanguage: (language: EditLanguage) => void;
-  onRefreshPreview: () => void;
   hasPendingChanges: boolean;
 };
 
@@ -177,7 +176,6 @@ export default function SetupLivePreviewCard({
   tenantSlug,
   previewLanguage,
   onChangePreviewLanguage,
-  onRefreshPreview,
   hasPendingChanges,
 }: SetupLivePreviewCardProps) {
   const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
@@ -243,18 +241,19 @@ export default function SetupLivePreviewCard({
   }, [previewViewport]);
 
   return (
-    <aside className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-4 lg:sticky lg:top-4">
+    <aside className="min-w-0 rounded-2xl border border-ultramarine/20 bg-white/65 p-4 lg:sticky lg:top-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold">{t("setup.preview.title")}</p>
-          <p className="text-xs text-[#2b2220]/70">{t("setup.preview.manualHint")}</p>
+          <p className="text-xs text-tape/70">{t("setup.preview.manualHint")}</p>
         </div>
-        <div className="inline-flex rounded-full border border-[#9c4f46]/25 bg-white p-1">
+        <div className="inline-flex rounded-full border border-ultramarine/25 bg-white p-1">
           <button
             type="button"
             onClick={() => onChangePreviewLanguage("id")}
+            aria-pressed={previewLanguage === "id"}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              previewLanguage === "id" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"
+              previewLanguage === "id" ? "bg-coral text-white" : "text-ultramarine-deep"
             }`}
           >
             {t("language.id")}
@@ -262,8 +261,9 @@ export default function SetupLivePreviewCard({
           <button
             type="button"
             onClick={() => onChangePreviewLanguage("en")}
+            aria-pressed={previewLanguage === "en"}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              previewLanguage === "en" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"
+              previewLanguage === "en" ? "bg-coral text-white" : "text-ultramarine-deep"
             }`}
           >
             {t("language.en")}
@@ -271,29 +271,21 @@ export default function SetupLivePreviewCard({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-[#9c4f46]/20 bg-white/70 px-3 py-2">
+      <div role="status" aria-live="polite" className="mt-3 rounded-xl border border-ultramarine/20 bg-white/70 px-3 py-2">
         <p className={`text-xs ${hasPendingChanges ? "text-amber-700" : "text-emerald-700"}`}>
           {hasPendingChanges ? t("setup.preview.statusPending") : t("setup.preview.statusUpToDate")}
         </p>
-        <button
-          type="button"
-          onClick={onRefreshPreview}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-white ${
-            hasPendingChanges ? "bg-[#9c4f46]" : "bg-[#7c4f48]"
-          }`}
-        >
-          {t("setup.preview.refresh")}
-        </button>
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-[#9c4f46]/20 bg-white/70 px-3 py-2">
-        <p className="text-xs text-[#2b2220]/70">{t("setup.preview.viewportLabel")}</p>
-        <div className="inline-flex rounded-full border border-[#9c4f46]/25 bg-white p-1">
+      <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-ultramarine/20 bg-white/70 px-3 py-2">
+        <p className="text-xs text-tape/70">{t("setup.preview.viewportLabel")}</p>
+        <div className="inline-flex rounded-full border border-ultramarine/25 bg-white p-1">
           <button
             type="button"
             onClick={() => setPreviewViewport("mobile")}
+            aria-pressed={previewViewport === "mobile"}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              previewViewport === "mobile" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"
+              previewViewport === "mobile" ? "bg-coral text-white" : "text-ultramarine-deep"
             }`}
           >
             {t("setup.preview.viewportMobile")}
@@ -301,8 +293,9 @@ export default function SetupLivePreviewCard({
           <button
             type="button"
             onClick={() => setPreviewViewport("desktop")}
+            aria-pressed={previewViewport === "desktop"}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              previewViewport === "desktop" ? "bg-[#9c4f46] text-white" : "text-[#6f332f]"
+              previewViewport === "desktop" ? "bg-coral text-white" : "text-ultramarine-deep"
             }`}
           >
             {t("setup.preview.viewportDesktop")}
@@ -315,7 +308,7 @@ export default function SetupLivePreviewCard({
           href={publicPreviewPath}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-[#9c4f46]/35 bg-white px-3 py-2 text-sm font-semibold text-[#6f332f] transition hover:-translate-y-0.5"
+          className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-ultramarine/35 bg-white px-3 py-2 text-sm font-semibold text-ultramarine-deep transition hover:-translate-y-0.5"
         >
           {t("setup.preview.openFull")}
         </a>
@@ -323,21 +316,19 @@ export default function SetupLivePreviewCard({
         <button
           type="button"
           disabled
-          className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-[#9c4f46]/25 bg-white/70 px-3 py-2 text-sm font-semibold text-[#6f332f]/70"
+          className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-ultramarine/25 bg-white/70 px-3 py-2 text-sm font-semibold text-ultramarine-deep/70"
         >
           {t("setup.preview.openFullDisabled")}
         </button>
       )}
 
       <div
-        className={`relative mt-4 rounded-2xl border border-[#9c4f46]/20 p-2 ${
+        className={`relative mt-4 rounded-2xl border border-ultramarine/20 p-2 ${
           previewViewport === "mobile"
-            ? "h-[78vh] overflow-hidden bg-[radial-gradient(circle_at_50%_18%,#fff6ef_0%,#f7e1d4_50%,#efcbbb_100%)]"
-            : "h-[72vh] overflow-hidden bg-[radial-gradient(circle_at_50%_10%,#fff8f3_0%,#f6dfd2_42%,#edc6b5_100%)]"
+            ? "h-[78vh] overflow-hidden bg-label"
+            : "h-[72vh] overflow-hidden bg-label"
         }`}
       >
-        <div className="pointer-events-none absolute -top-16 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-white/35 blur-2xl" />
-        <div className="pointer-events-none absolute bottom-0 left-1/2 h-32 w-[65%] -translate-x-1/2 rounded-full bg-black/5 blur-xl" />
         {previewViewport === "mobile" ? (
           <div ref={mobileHostRef} className="relative z-10 mx-auto h-full w-full overflow-hidden">
             <div className="flex h-full w-full items-center justify-center">
@@ -355,7 +346,7 @@ export default function SetupLivePreviewCard({
                 <div className="absolute right-0 top-[26%] h-20 w-[3px] rounded-l bg-[#2b2b2f]" />
 
                 <div
-                  className="absolute inset-y-[10px] left-1/2 -translate-x-1/2 overflow-hidden rounded-[2.75rem] border border-black/40 bg-black"
+                  className="absolute inset-y-[10px] left-1/2 -translate-x-1/2 overflow-hidden rounded-[2.75rem] border border-black/40 bg-ultramarine"
                   style={{ aspectRatio: "1320 / 2868" }}
                 >
                   <div className="pointer-events-none absolute left-1/2 top-2 z-20 h-8 w-40 -translate-x-1/2 rounded-full bg-black/95 shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
@@ -364,7 +355,7 @@ export default function SetupLivePreviewCard({
                     src={mobilePreviewPath}
                     title="Setup mobile preview"
                     loading="lazy"
-                    className="h-full w-full border-0 bg-[#fff3eb]"
+                    className="h-full w-full border-0 bg-ultramarine"
                   />
                 </div>
               </div>
@@ -374,7 +365,7 @@ export default function SetupLivePreviewCard({
           <div ref={desktopHostRef} className="relative z-10 mx-auto h-full w-full overflow-hidden">
             <div className="flex h-full w-full items-center justify-center">
               <div
-                className="shrink-0 overflow-hidden rounded-2xl border border-[#9c4f46]/25 bg-[#f8e9df] shadow-[0_18px_36px_rgba(111,51,47,0.18)]"
+                className="shrink-0 overflow-hidden rounded-2xl border border-ultramarine/25 bg-ultramarine-deep shadow-[0_18px_36px_rgba(23,25,31,0.24)]"
                 style={{
                   width: `${DESKTOP_VIEWPORT_WIDTH}px`,
                   height: `${DESKTOP_VIEWPORT_HEIGHT}px`,
@@ -382,7 +373,7 @@ export default function SetupLivePreviewCard({
                   transformOrigin: "center center",
                 }}
               >
-                <div className="flex h-10 items-center gap-1.5 border-b border-[#9c4f46]/20 bg-white/75 px-3">
+                <div className="flex h-10 items-center gap-1.5 border-b border-white/20 bg-ultramarine px-3">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
@@ -392,7 +383,7 @@ export default function SetupLivePreviewCard({
                   src={desktopPreviewPath}
                   title="Setup desktop preview"
                   loading="lazy"
-                  className="h-[calc(100%-2.5rem)] w-full border-0 bg-[#fff3eb]"
+                  className="h-[calc(100%-2.5rem)] w-full border-0 bg-ultramarine"
                 />
               </div>
             </div>

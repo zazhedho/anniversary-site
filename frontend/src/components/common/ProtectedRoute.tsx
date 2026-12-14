@@ -9,8 +9,8 @@ export default function ProtectedRoute() {
 
   if (loading) {
     return (
-      <main className="min-h-screen grid place-items-center bg-[#fff8f1] text-[#2b2220]">
-        <p className="rounded-full border border-[#9c4f46]/30 px-5 py-2 text-sm uppercase tracking-[0.12em]">{t("guard.checkSession")}</p>
+      <main className="app-fallback">
+        <p role="status" aria-live="polite">{t("guard.checkSession")}</p>
       </main>
     );
   }

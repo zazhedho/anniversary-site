@@ -19,7 +19,7 @@ export default function PasswordInput({ className = "", wrapperClassName = "", .
       <button
         type="button"
         onClick={() => setVisible((prev) => !prev)}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#6f332f]/75 transition hover:bg-[#9c4f46]/10 hover:text-[#6f332f]"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-ultramarine-deep/75 transition hover:bg-coral/10 hover:text-ultramarine-deep"
         aria-label={visible ? t("password.hide") : t("password.show")}
       >
         {visible ? (

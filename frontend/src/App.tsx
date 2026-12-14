@@ -32,8 +32,8 @@ const UserListPage = lazy(() => import("./pages/users/UserListPage"));
 
 function RouteLoadingFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#fff9f3] px-4 text-center">
-      <p className="text-sm font-semibold text-[#6f332f]">Loading...</p>
+    <div className="flex min-h-screen items-center justify-center bg-ultramarine px-4 text-center">
+      <p className="text-sm font-semibold text-label">Loading...</p>
     </div>
   );
 }

@@ -131,14 +131,13 @@ export default function MenuFormPage() {
 
   return (
     <section className="space-y-4">
-      <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
-        <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("menuForm.tag")}</p>
+      <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
         <h1 className="mt-2 font-display text-4xl leading-none">{title}</h1>
-        <p className="mt-2 text-sm text-[#2b2220]/70">{t("menuForm.subtitle")}</p>
+        <p className="mt-2 text-sm text-tape/70">{t("menuForm.subtitle")}</p>
       </article>
 
-      <form onSubmit={onSubmit} className="max-w-3xl space-y-3 rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
-        {fetching ? <p className="text-sm text-[#2b2220]/70">{t("menuForm.loading")}</p> : null}
+      <form onSubmit={onSubmit} className="max-w-3xl space-y-3 rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
+        {fetching ? <p role="status" aria-live="polite" className="text-sm text-tape/70">{t("menuForm.loading")}</p> : null}
         {!canSubmit ? <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">{t("userForm.noPermission")}</p> : null}
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -148,13 +147,13 @@ export default function MenuFormPage() {
               type="text"
               value={name}
               onChange={(event) => setName(normalizeName(event.target.value))}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               minLength={2}
               maxLength={50}
               disabled={isEdit || !canSubmit}
             />
-            <p className="mt-1 text-xs text-[#2b2220]/60">{t("menuForm.nameHint")}</p>
+            <p className="mt-1 text-xs text-tape/60">{t("menuForm.nameHint")}</p>
           </label>
 
           <label className="block">
@@ -163,7 +162,7 @@ export default function MenuFormPage() {
               type="text"
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               minLength={2}
               maxLength={100}
@@ -179,7 +178,7 @@ export default function MenuFormPage() {
               type="text"
               value={path}
               onChange={(event) => setPath(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               required
               maxLength={255}
               disabled={!canSubmit}
@@ -192,12 +191,12 @@ export default function MenuFormPage() {
               type="text"
               value={icon}
               onChange={(event) => setIcon(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               maxLength={50}
               placeholder="bi-speedometer2"
               disabled={!canSubmit}
             />
-            <p className="mt-1 text-xs text-[#2b2220]/60">{t("menuForm.iconHint")}</p>
+            <p className="mt-1 text-xs text-tape/60">{t("menuForm.iconHint")}</p>
           </label>
         </div>
 
@@ -207,7 +206,7 @@ export default function MenuFormPage() {
             <select
               value={parentId}
               onChange={(event) => setParentId(event.target.value)}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               disabled={!canSubmit}
             >
               <option value="">{t("menuForm.parentNone")}</option>
@@ -225,7 +224,7 @@ export default function MenuFormPage() {
               type="number"
               value={orderIndex}
               onChange={(event) => setOrderIndex(Number(event.target.value))}
-              className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+              className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
               min={0}
               disabled={!canSubmit}
             />
@@ -242,25 +241,25 @@ export default function MenuFormPage() {
           {t("menuForm.isActive")}
         </label>
 
-        <div className="rounded-xl border border-[#9c4f46]/20 bg-white/70 p-3">
-          <p className="text-xs uppercase tracking-[0.1em] text-[#6f332f]">{t("menuForm.preview")}</p>
+        <div className="rounded-xl border border-ultramarine/20 bg-white/70 p-3">
+          <p className="text-xs uppercase tracking-[0.1em] text-ultramarine-deep">{t("menuForm.preview")}</p>
           <p className="mt-1 text-sm font-semibold">{displayName || t("menuForm.displayName")}</p>
-          <p className="text-xs text-[#2b2220]/65">{path || "/"}</p>
-          {icon ? <p className="mt-1 text-xs text-[#2b2220]/65">{icon}</p> : null}
+          <p className="text-xs text-tape/65">{path || "/"}</p>
+          {icon ? <p className="mt-1 text-xs text-tape/65">{icon}</p> : null}
         </div>
 
-        {message ? <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {message ? <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
         <div className="flex items-center gap-2">
           <button
             type="submit"
             disabled={loading || fetching || !canSubmit}
-            className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+            className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
           >
             {loading ? t("menuForm.saving") : t("menuForm.save")}
           </button>
-          <Link to="/app/menus" className="rounded-xl border border-[#9c4f46]/30 bg-white px-4 py-2.5 text-sm font-semibold">
+          <Link to="/app/menus" className="rounded-xl border border-ultramarine/30 bg-white px-4 py-2.5 text-sm font-semibold">
             {t("menuForm.backToList")}
           </Link>
         </div>

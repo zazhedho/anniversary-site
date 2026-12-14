@@ -147,14 +147,13 @@ export default function UserFormPage() {
 
   return (
     <section className="space-y-4">
-      <article className="rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5">
-        <p className="text-xs uppercase tracking-[0.12em] text-[#6f332f]">{t("userForm.tag")}</p>
+      <article className="rounded-2xl border border-ultramarine/20 bg-white/65 p-5">
         <h1 className="mt-2 font-display text-4xl leading-none">{title}</h1>
-        <p className="mt-2 text-sm text-[#2b2220]/70">{t("userForm.subtitle")}</p>
+        <p className="mt-2 text-sm text-tape/70">{t("userForm.subtitle")}</p>
       </article>
 
-      <form onSubmit={onSubmit} className="max-w-2xl rounded-2xl border border-[#9c4f46]/20 bg-white/65 p-5 space-y-3">
-        {fetching ? <p className="text-sm text-[#2b2220]/70">{t("userForm.loadingDetail")}</p> : null}
+      <form onSubmit={onSubmit} className="max-w-2xl rounded-2xl border border-ultramarine/20 bg-white/65 p-5 space-y-3">
+        {fetching ? <p role="status" aria-live="polite" className="text-sm text-tape/70">{t("userForm.loadingDetail")}</p> : null}
         {!canSubmit ? (
           <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-700">
             {t("userForm.noPermission")}
@@ -167,7 +166,7 @@ export default function UserFormPage() {
             type="text"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
             minLength={3}
             disabled={!canSubmit}
@@ -180,7 +179,7 @@ export default function UserFormPage() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
             disabled={!canSubmit}
           />
@@ -192,7 +191,7 @@ export default function UserFormPage() {
             type="text"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
             minLength={9}
             disabled={!canSubmit}
@@ -204,7 +203,7 @@ export default function UserFormPage() {
           <select
             value={role}
             onChange={(event) => setRole(event.target.value)}
-            className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+            className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
             required
             disabled={loadingRoles || !canSubmit}
           >
@@ -225,7 +224,7 @@ export default function UserFormPage() {
               <PasswordInput
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 required
                 minLength={8}
                 disabled={!canSubmit}
@@ -236,7 +235,7 @@ export default function UserFormPage() {
               <PasswordInput
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="w-full rounded-xl border border-[#9c4f46]/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#9c4f46]"
+                className="w-full rounded-xl border border-ultramarine/20 bg-white px-3 py-2.5 text-sm outline-none focus:border-ultramarine"
                 required
                 minLength={8}
                 disabled={!canSubmit}
@@ -246,27 +245,27 @@ export default function UserFormPage() {
           </>
         ) : null}
 
-        {message ? <p className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {message ? <p role="status" aria-live="polite" className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
+        {error ? <p role="alert" aria-live="assertive" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 
         <div className="flex items-center gap-2">
           <button
             type="submit"
             disabled={loading || fetching || loadingRoles || !role || !canSubmit}
-            className="rounded-xl bg-gradient-to-r from-[#9c4f46] to-[#6f332f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+            className="rounded-xl bg-gradient-to-r from-coral to-ultramarine-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
           >
             {loading ? t("userForm.saving") : t("userForm.saveUser")}
           </button>
           <Link
             to="/app/users"
-            className="rounded-xl border border-[#9c4f46]/30 bg-white px-4 py-2.5 text-sm font-semibold"
+            className="rounded-xl border border-ultramarine/30 bg-white px-4 py-2.5 text-sm font-semibold"
           >
             {t("userForm.backToList")}
           </Link>
           {message ? (
             <button
               type="button"
-              className="rounded-xl border border-[#9c4f46]/30 bg-white px-4 py-2.5 text-sm font-semibold"
+              className="rounded-xl border border-ultramarine/30 bg-white px-4 py-2.5 text-sm font-semibold"
               onClick={() => navigate("/app/users")}
             >
               {t("userForm.goToUsers")}
